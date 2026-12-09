@@ -1,4 +1,4 @@
-import { initLivingMotion } from './living-motion/index.js';
+import { initLivingMotion } from './living-motion/index.js?v=2';
 import { readQuery, queryText } from './query.js';
 import { initRefraction } from "./refraction.js?v=5";
 import { initMotion } from './motion.js?v=5';
@@ -9,7 +9,7 @@ import {
   $, toast, syncTog, hint, renderQ, renderChips,
   closeAc, renderAc, hlAc, selAc, doSearch,
   openLb, closeLb, openSheet, closeSheet
-} from './ui.js?v=6';
+} from './ui.js?v=7';
 
 load();
 const restored = readQuery();

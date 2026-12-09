@@ -1,11 +1,4 @@
 /* Living Motion II: geometry and motion, not color or decorative glow. */
-/* Search surface expands into its own matte continuation without changing header layout. */
-.sw[data-search-flow]{--search-progress:0;isolation:isolate;z-index:2}
-.sw[data-search-flow] .sbx{position:relative;z-index:1;border-bottom-left-radius:calc(24px * (1 - var(--search-progress)));border-bottom-right-radius:calc(24px * (1 - var(--search-progress)));transition:none!important}
-.sw[data-search-expanded] .sbx{border-bottom-color:transparent!important}
-.sw[data-search-flow] .ac{display:block;position:absolute;top:calc(100% - 1px);left:0;right:0;max-height:var(--ac-height,0px);min-height:0;opacity:var(--ac-reveal,0);background:var(--flat-control);border:1px solid var(--line);border-top:0;border-radius:0 0 22px 22px;transform:none;transition:none!important;overflow:hidden;visibility:hidden;animation:none!important;box-sizing:border-box}
-.sw[data-search-flow] .ac.open{overflow-y:auto;pointer-events:auto}
-.sw[data-search-flow] .ac[inert]{pointer-events:none;overflow:hidden}
 /* Independently elastic active capsules. Optical distortion remains on the dock shell. */
 .dock-i{--dock-compact:0;transform-origin:50% 100%;transform:scale(calc(1 - .13 * var(--dock-compact)));transition:none!important}
 .segb[data-fluid-segment]::before,.segb[data-fluid-segment].on::before,.segb[data-fluid-segment].on:active::before{opacity:var(--seg-p,0);transform:scaleX(calc(.88 + .12 * var(--seg-p,0))) scaleY(calc(.85 + .15 * var(--seg-p,0))) scaleX(var(--seg-stretch,1)) skewX(var(--seg-skew,0deg));transition:none!important;border-radius:inherit;background:color-mix(in srgb,var(--pc) calc(100% - 7% * var(--seg-lens,0)),var(--rim) calc(7% * var(--seg-lens,0)));border:1px solid var(--line);}
@@ -22,6 +15,9 @@ input[type=range][data-fluid-drag]::-moz-range-thumb{transform:scaleX(var(--rang
 .lb[data-detail-motion]{transition:none!important;transform:none!important;animation:none!important;overflow:hidden;pointer-events:none}
 .lb[data-detail-motion] :is(.lbt,.lbc,.lbb,.lbn){opacity:var(--detail-reveal,0);animation:none!important;transition:none!important}
 .lb[data-detail-motion] .lbc>.zw,.lb[data-detail-motion] .lbc>.md3p{animation:none!important}
-.toast[data-toast-morph]{transition:none!important;transform:translateX(-50%) translate(var(--toast-x,0px),var(--toast-y,0px)) scale(var(--toast-scale,1));opacity:var(--toast-alpha,1);transform-origin:center;}
 [data-layout-key]{translate:calc(var(--live-x,0px) + var(--layout-x,0px)) calc(var(--live-y,0px) + var(--layout-y,0px));}
 @media(prefers-reduced-motion:reduce){.dock-i{transform:none!important}.segb[data-fluid-segment]::before{transform:none!important}.lb[data-detail-motion]{filter:none!important}.fluid-value{display:none}}
+
+/* Toast stays at a fixed anchor. No travel, scale, spring or velocity blur. */
+.toast,.toast.show{transform:translateX(-50%);transition:opacity .18s ease-out;}
+@media(prefers-reduced-motion:reduce){.toast,.toast.show{transition:none!important}}

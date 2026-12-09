@@ -1,5 +1,4 @@
-import { flowSearch } from './living-motion/search.js';
-import { DetailMorph, morphToast } from './living-motion/morph.js';
+import { DetailMorph } from './living-motion/morph.js?v=2';
 import { captureLayout } from './living-motion/layout.js';
 import { SurfaceMorph } from './surface-morph.js?v=2';
 import { queryText, writeQuery } from './query.js';
@@ -11,7 +10,13 @@ import { buildPlayer } from './player.js?v=4';
 export const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-export function toast(m) { morphToast(m); }
+export function toast(m) {
+  const t = $('toast');
+  t.textContent = m;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2000);
+}
 
 export function syncTog() {
   $('tVid').classList.toggle('on', S.video);
@@ -85,7 +90,7 @@ export function renderChips(doSearch) {
 }
 
 export function closeAc() {
-  flowSearch(false);
+  $('ac').classList.remove('open');
   S.ac = []; S.acI = -1;
 }
 
@@ -99,7 +104,7 @@ export function renderAc() {
   dd.querySelectorAll('.aci').forEach(el => {
     el.onclick = () => selAc(S.ac[+el.dataset.i]);
   });
-  flowSearch(true);
+  dd.classList.add('open');
 }
 
 export function hlAc() {
