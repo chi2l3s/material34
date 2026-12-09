@@ -30,12 +30,12 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   const sideR = el('div', 'md3p-sr R');
 
   const fbL = el('div', 'md3p-gfb L');
-  fbL.innerHTML = '<svg viewBox="0 0 24 24"><path class="a3" d="M11 6 L5 12 L11 18"/><path class="a2" d="M17 6 L11 12 L17 18"/><path class="a1" d="M23 6 L17 12 L23 18"/></svg><span class="fb-t">-10с</span>';
+  fbL.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 6 5 12 11 18"/><polyline points="17 6 11 12 17 18"/></svg><span class="fb-t">-10с</span>';
   const fbR = el('div', 'md3p-gfb R');
-  fbR.innerHTML = '<svg viewBox="0 0 24 24"><path class="a1" d="M1 6 L7 12 L1 18"/><path class="a2" d="M7 6 L13 12 L7 18"/><path class="a3" d="M13 6 L19 12 L13 18"/></svg><span class="fb-t">+10с</span>';
+  fbR.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 6 13 12 7 18"/><polyline points="13 6 19 12 13 18"/></svg><span class="fb-t">+10с</span>';
 
   const center = el('div', 'md3p-cm');
-  center.innerHTML = '<svg viewBox="0 0 24 24"><path class="cl" d="M8 5v14l11-7z"/></svg>';
+  center.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 
   const overlay = el('div', 'md3p-ov');
   const prog = el('div', 'md3p-prog');
@@ -46,17 +46,27 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   prog.append(curEl, bar, durEl);
 
   const btns = el('div', 'md3p-btns');
+
   const playBtn = el('button', 'md3p-btn md3p-play');
   playBtn.type = 'button';
-  playBtn.innerHTML = '<svg viewBox="0 0 24 24"><path class="pl" d="M8 5v14l11-7z"/></svg>';
+  playBtn.setAttribute('aria-label', 'Play');
+  playBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 
   const volWrap = el('div', 'md3p-vw');
-  const muteBtn = el('button', 'md3p-btn md3p-vol');
+  const muteBtn = el('button', 'md3p-btn md3p-vol muted');
   muteBtn.type = 'button';
-  muteBtn.innerHTML = '<svg viewBox="0 0 24 24"><path class="vs" d="M3 9v6h4l5 5V4L7 9H3z"/><path class="vw vw1" d="M16 8a5 5 0 010 8"/><path class="vw vw2" d="M19 5a9 9 0 010 14"/><path class="vsl" d="M3 3l18 18"/></svg>';
+  muteBtn.setAttribute('aria-label', 'Volume');
+  muteBtn.innerHTML =
+    '<svg class="ico-on" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1-3.29-2.5-4.03v8.05c1.5-.74 2.5-2.26 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>' +
+    '<svg class="ico-off" viewBox="0 0 24 24"><path fill="currentColor" d="M16.5 12c0-1.77-1-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>';
+
   const volSlide = el('div', 'md3p-vs');
   const vol = document.createElement('input');
-  vol.type = 'range'; vol.min = '0'; vol.max = '1'; vol.value = '0'; vol.step = '0.01';
+  vol.type = 'range';
+  vol.min = '0';
+  vol.max = '1';
+  vol.value = '1';
+  vol.step = '0.01';
   volSlide.appendChild(vol);
   volWrap.append(muteBtn, volSlide);
 
@@ -66,10 +76,12 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   const fsBtn = el('button', 'md3p-btn');
   fsBtn.type = 'button';
   fsBtn.style.marginLeft = 'auto';
+  fsBtn.setAttribute('aria-label', 'Fullscreen');
   fsBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>';
 
   const pipBtn = el('button', 'md3p-btn');
   pipBtn.type = 'button';
+  pipBtn.setAttribute('aria-label', 'PiP');
   pipBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><rect x="12" y="11" width="8" height="6" rx="1"/></svg>';
 
   btns.append(playBtn, volWrap, spdBtn, fsBtn, pipBtn);
@@ -94,10 +106,12 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   wrap.append(video, loader, sideL, sideR, fbL, fbR, center, overlay, errBox);
 
   const speeds = [0.5, 0.75, 1, 1.25, 1.5, 2];
-  let si = 2, hideT = null, playPromise = null;
+  let si = 2, hideT = null;
   let lastTap = 0, tapCount = 0, tapDir = null, tapT = null;
   let revealed = false;
   let loadTimer = null;
+  let userUnmuted = false;
+  let lastVol = 1;
 
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -116,7 +130,7 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   function showUI() {
     wrap.classList.add('active');
     clearTimeout(hideT);
-    if (!video.paused) hideT = setTimeout(() => wrap.classList.remove('active'), 2800);
+    if (!video.paused) hideT = setTimeout(() => wrap.classList.remove('active'), 3200);
   }
 
   function reveal() {
@@ -162,10 +176,10 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
       errBox.style.display = 'none';
       setSrc(sources[srcIdx]);
       armTimeout();
-      tryPlay();
+      autoPlayMuted();
       return;
     }
-    showError(reason || 'CDN не отвечает (ERR_TIMED_OUT). Открой на rule34.');
+    showError(reason || 'CDN не отвечает. Открой на rule34.');
   }
 
   function armTimeout() {
@@ -181,7 +195,6 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
     playBtn.classList.toggle('playing', playing);
     const path = playBtn.querySelector('path');
     if (path) path.setAttribute('d', playing ? 'M6 5h4v14H6zm8 0h4v14h-4z' : 'M8 5v14l11-7z');
-    center.classList.toggle('playing', playing);
     const cp = center.querySelector('path');
     if (cp) cp.setAttribute('d', playing ? 'M6 5h4v14H6zm8 0h4v14h-4z' : 'M8 5v14l11-7z');
     if (revealed) {
@@ -190,12 +203,26 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
     }
   }
 
-  function volIcon(v) {
-    muteBtn.classList.remove('muted', 'low');
-    if (v === 0 || video.muted) muteBtn.classList.add('muted');
-    else if (v < 0.5) muteBtn.classList.add('low');
-    muteBtn.classList.add('shake');
-    setTimeout(() => muteBtn.classList.remove('shake'), 450);
+  function syncVolUI() {
+    const muted = video.muted || video.volume === 0;
+    muteBtn.classList.toggle('muted', muted);
+    const v = muted ? 0 : video.volume;
+    vol.value = String(v);
+    vol.style.backgroundSize = (v * 100) + '% 100%';
+  }
+
+  function unmute() {
+    userUnmuted = true;
+    video.muted = false;
+    if (!video.volume || video.volume < 0.05) video.volume = lastVol || 1;
+    lastVol = video.volume;
+    syncVolUI();
+  }
+
+  function mute() {
+    if (video.volume > 0) lastVol = video.volume;
+    video.muted = true;
+    syncVolUI();
   }
 
   function showFb(side, text) {
@@ -213,9 +240,12 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   function toggle() {
     if (!revealed) return;
     if (video.paused) {
-      playPromise = video.play();
-      if (playPromise) playPromise.catch(() => {});
-    } else video.pause();
+      if (!userUnmuted) unmute();
+      const p = video.play();
+      if (p) p.catch(() => {});
+    } else {
+      video.pause();
+    }
     showUI();
   }
 
@@ -239,10 +269,16 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
     showUI();
   }
 
-  function tryPlay() {
+  function autoPlayMuted() {
+    if (userUnmuted) {
+      const p = video.play();
+      if (p) p.catch(() => wrap.classList.add('active'));
+      return;
+    }
     video.muted = true;
     const p = video.play();
     if (p) p.catch(() => wrap.classList.add('active'));
+    syncVolUI();
   }
 
   playBtn.addEventListener('click', e => { e.stopPropagation(); toggle(); });
@@ -257,7 +293,10 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
     reveal();
   });
   video.addEventListener('loadeddata', reveal);
-  video.addEventListener('canplay', () => { reveal(); tryPlay(); });
+  video.addEventListener('canplay', () => {
+    reveal();
+    if (video.paused) autoPlayMuted();
+  });
 
   video.addEventListener('timeupdate', () => {
     if (!video.duration) return;
@@ -271,6 +310,8 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
     tryNext('Ошибка файла, пробую другой источник…');
   });
 
+  video.addEventListener('volumechange', syncVolUI);
+
   bar.addEventListener('input', e => {
     if (!video.duration) return;
     video.currentTime = (parseFloat(e.target.value) / 100) * video.duration;
@@ -281,24 +322,18 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   vol.addEventListener('input', e => {
     const v = parseFloat(e.target.value);
     video.volume = v;
+    lastVol = v > 0 ? v : lastVol;
     video.muted = v === 0;
+    userUnmuted = v > 0;
     vol.style.backgroundSize = (v * 100) + '% 100%';
-    volIcon(v);
+    syncVolUI();
     showUI();
   });
 
   muteBtn.addEventListener('click', e => {
     e.stopPropagation();
-    video.muted = !video.muted;
-    if (video.muted) {
-      vol.value = '0';
-      vol.style.backgroundSize = '0% 100%';
-    } else {
-      const v = video.volume || 1;
-      vol.value = String(v);
-      vol.style.backgroundSize = (v * 100) + '% 100%';
-    }
-    volIcon(parseFloat(vol.value));
+    if (video.muted || video.volume === 0) unmute();
+    else mute();
     showUI();
   });
 
@@ -351,7 +386,7 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
     if (sources[0]) {
       setSrc(sources[0]);
       armTimeout();
-      tryPlay();
+      autoPlayMuted();
     }
   });
 
@@ -377,11 +412,11 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
     if (Math.abs(dx) > 80 && typeof onSwipe === 'function') onSwipe(dx < 0 ? 1 : -1);
   }, { passive: true });
 
+  video.volume = 1;
   video.muted = true;
-  video.volume = 0;
-  vol.value = '0';
-  vol.style.backgroundSize = '0% 100%';
-  volIcon(0);
+  lastVol = 1;
+  userUnmuted = false;
+  syncVolUI();
   setPlayIcon(false);
 
   if (!sources.length) {
@@ -389,7 +424,7 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   } else {
     setSrc(sources[0]);
     armTimeout();
-    tryPlay();
+    autoPlayMuted();
   }
 
   showUI();
