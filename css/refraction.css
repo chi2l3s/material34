@@ -1,0 +1,20 @@
+/* Native backdrop displacement only where supported. Glass tint never hides the lens. */
+:root { --lens-tint: color-mix(in srgb,var(--glass-solid) 25%,transparent); }
+[data-refraction] [data-glass-lens] {
+  backdrop-filter: var(--glass-lens) blur(1.15px) saturate(145%);
+  -webkit-backdrop-filter: var(--glass-lens) blur(1.15px) saturate(145%);
+  background-color: var(--lens-tint);
+}
+[data-refraction] :is(.bar,.dock-i,.fab,.toast,.sheet)[data-glass-lens] {
+  background-image: linear-gradient(155deg,color-mix(in srgb,var(--rim) 25%,transparent),transparent 30%,transparent 68%,color-mix(in srgb,var(--rim) 15%,transparent));
+  box-shadow: inset 0 1px 1px var(--rim),inset 0 -1px 1px var(--rim),inset 1px 0 1px var(--edge),inset -1px 0 1px var(--edge),var(--shade);
+}
+/* The settings sheet contains text: a higher tint for readability. */
+[data-refraction] .sheet[data-glass-lens] { --lens-tint:color-mix(in srgb,var(--glass-solid) 67%,transparent); }
+[data-refraction] .toast[data-glass-lens] { --lens-tint:color-mix(in srgb,var(--glass-solid) 60%,transparent); }
+[data-refraction] :is(.md3p-ov,.md3p-cm)[data-glass-lens] { --lens-tint:rgba(15,16,24,.40); background-image:none; }
+/* Fallback and accessibility. No optical distortion for reduced transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  .bar,.dock-i,.sheet,.ac,.fab,.toast { background:var(--glass-solid); backdrop-filter:none!important; -webkit-backdrop-filter:none!important; }
+  .md3p-ov,.md3p-cm { background:#20212a; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; }
+}

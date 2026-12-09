@@ -1,3 +1,4 @@
+import { initRefraction } from "./refraction.js";
 import { initMotion } from './motion.js';
 import { S, load, save, rebuildExclude, unique } from './state.js';
 import { fetchAc } from './api.js';
@@ -9,6 +10,7 @@ import {
 
 load();
 initMotion();
+initRefraction();
 
 let acT;
 $('q').addEventListener('input', () => {
