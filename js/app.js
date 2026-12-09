@@ -1,18 +1,20 @@
 import { readQuery, queryText } from './query.js';
-import { initRefraction } from "./refraction.js";
-import { initMotion } from './motion.js';
+import { initRefraction } from "./refraction.js?v=4";
+import { initMotion } from './motion.js?v=4';
+import { initLiving } from './living.js?v=4';
 import { S, load, save, rebuildExclude, unique } from './state.js';
 import { fetchAc } from './api.js?v=3';
 import {
   $, toast, syncTog, hint, renderQ, renderChips,
   closeAc, renderAc, hlAc, selAc, doSearch,
   openLb, closeLb, openSheet, closeSheet
-} from './ui.js?v=3';
+} from './ui.js?v=4';
 
 load();
 const restored = readQuery();
 $('q').value = queryText();
 initMotion();
+initLiving();
 initRefraction();
 
 let acT, acSeq = 0;

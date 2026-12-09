@@ -1,0 +1,104 @@
+/* Living surfaces: a single final visual contract. No shadow or ring layers. */
+:root {
+  --line: color-mix(in srgb, var(--on) 11%, transparent);
+  --line-focus: color-mix(in srgb, var(--on) 45%, transparent);
+  --flat: var(--sc1);
+  --flat-control: var(--sc2);
+  --motion-out: cubic-bezier(.19,.83,.26,1);
+  --motion-elastic: cubic-bezier(.21,1.08,.32,1);
+  --edge: var(--line);
+  --shade: none; --shine: none; --e1: none; --e2: none; --e3: none;
+}
+*, *::before, *::after { box-shadow:none !important; text-shadow:none !important; }
+:where(button,input,textarea,select,[tabindex]):focus,
+:where(button,input,textarea,select,[tabindex]):focus-visible { outline:none !important; }
+/* Keyboard-only cues without offset outlines, glow or rings. */
+:where(button,[tabindex]):focus-visible { text-decoration:underline; text-underline-offset:4px; }
+:where(button,[tabindex]):focus-visible .ms { opacity:.62; }
+.sbx:has(input:focus-visible), .fld input:focus-visible, .fld textarea:focus-visible,
+.glass-trigger:focus-visible, #newFold:focus-visible { border-color:var(--line-focus) !important; }
+.row>.sw2 input:focus-visible+.sl { outline:none; border-color:var(--line-focus); }
+.row>.sw2 input:focus-visible+.sl::before { opacity:.75; }
+input[type=range]:focus-visible { background-color:var(--out); }
+
+/* The lens belongs on floating chrome, not nested controls or whole screens. */
+:is(.bar,.dock-i,.fab,.toast) { border:1px solid var(--line); background-color:var(--glass); }
+:is(.bar,.dock-i) { background-image:linear-gradient(150deg,color-mix(in srgb,var(--rim) 16%,transparent),transparent 42%); }
+:is(.sheet,.ac,.glass-menu,.glass-options,.sec,.sf,.sh,.sbx,.fld input,.fld textarea,.fld select,.seg,.qt,.chip,.lb,.lbb) {
+  backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+}
+.sheet { background:var(--flat); border:1px solid var(--line); }
+.sec { background:var(--flat-control); border:1px solid var(--line); border-radius:20px; }
+.sh,.sf { background:var(--flat); border-color:var(--line); }
+.ac { background:var(--flat); border:1px solid var(--line); }
+.aci { border-color:var(--line); }
+.sbx,.sbx:focus-within { background:var(--flat-control); border:1px solid var(--line); }
+.sbx input,.sbx input:focus,.sbx input:focus-visible { background:transparent!important; border:0!important; outline:none!important; border-radius:0; }
+.sbx input { min-width:0; width:0; }
+.fld input,.fld textarea,.fld select,#newFold { background:var(--flat); border:1px solid var(--line)!important; border-radius:14px; }
+.fld input:focus,.fld textarea:focus,.fld select:focus { border-color:var(--line-focus); }
+.qt,.chip,.card { border:1px solid var(--line); }
+.qt,.chip { background:var(--flat-control); }
+.qt.on,.chip.inc { background:var(--pc); color:var(--on-pc); }
+.chip.exc { background:var(--errc); color:var(--err); }
+.seg { background:var(--flat-control); border:1px solid var(--line); }
+.segb::before { background:var(--pc); border:1px solid var(--line); transition:opacity .24s var(--motion-out),transform .42s var(--motion-elastic),border-radius .42s var(--motion-elastic); }
+.segb.on:active::before { transform:none; }
+.segb.on { color:var(--on-pc); }
+.ib,.dab,.btn { border:1px solid transparent; }
+#go,.dab.acc,.bf,.bt { border-color:var(--line); }
+/* Hover is not a state change. Active state is handled by geometry. */
+.ib:active,.dab:active,.btn:active,.qt:active,.chip:active,.card:active,.md3p-btn:active,.md3p-spd:active { transform:none; }
+.ib:active,.md3p-btn:active { background:transparent; }
+#go:active,.dab.acc:active,.bf:active { background:var(--p); }
+.md3p-btn:active { background:#ffffff0b; }
+.md3p-play:active { background:#c9c1ff; }
+.lbt button:active,.lbn:active { scale:1; }
+.card:hover { transform:none; border-color:var(--line); }
+/* A menu is a continuous surface that unfolds, never a floating glass layer. */
+.glass-menu { background:var(--flat); border:1px solid var(--line); border-radius:16px; }
+.glass-trigger { border:0; background:transparent; }
+.glass-menu .glass-options { border:0; border-radius:0 0 15px 15px; background:transparent; margin:0; max-height:0; padding:0 5px; transform:none; transition:max-height .38s var(--motion-out),padding .38s var(--motion-out),opacity .24s var(--motion-out),visibility 0s .38s; }
+.glass-menu.open .glass-options { border:0; background:transparent; margin:0; padding:0 5px 5px; max-height:290px; opacity:1; transform:none; transition-delay:0s; }
+.glass-option:hover,.glass-option:focus-visible { background:transparent; }
+.glass-option[aria-selected=true],.glass-option[aria-selected=true]:hover,.glass-option[aria-selected=true]:focus-visible { background:color-mix(in srgb,var(--p) 12%,transparent); }
+.glass-option:focus-visible { text-decoration:underline; }
+.glass-option .menu-check { transform:scale(.7); transition:opacity .2s,transform .34s var(--motion-elastic); }
+.glass-option[aria-selected=true] .menu-check { transform:scale(1); }
+.glass-menu.open .glass-trigger .ms { transform:rotate(180deg); }
+/* Switch: flat track and a single thumb with drag-controlled travel. */
+.row>.sw2 .sl { background:var(--outv); border:1px solid var(--line); }
+.row>.sw2 input:checked+.sl { background:var(--p); border-color:var(--line); }
+.row>.sw2 .sl::before { background:#fafafa; border:1px solid #0000000e; transform:translateX(var(--thumb-x,0px)) scale(var(--thumb-s,1)); transition:transform .39s var(--motion-elastic); }
+.row>.sw2 input:checked+.sl::before { transform:translateX(var(--thumb-x,var(--travel))) scale(var(--thumb-s,1)); }
+.row>.sw2 input:active+.sl::before { transform:translateX(var(--thumb-x,0px)) scale(var(--thumb-s,.91)); }
+.row>.sw2 input:checked:active+.sl::before { transform:translateX(var(--thumb-x,var(--travel))) scale(var(--thumb-s,.91)); }
+.row>.sw2[data-dragging] .sl::before { transition:none; }
+.row>.sw2 input { touch-action:pan-y; }
+input[type=range]::-webkit-slider-thumb { background:#fafafa; border:1px solid #00000012; box-shadow:none!important; transition:scale .3s var(--motion-elastic); }
+input[type=range]::-moz-range-thumb { background:#fafafa; border:1px solid #00000012; box-shadow:none!important; }
+.md3p input[type=range]:active::-webkit-slider-thumb { box-shadow:none!important; }
+/* One geometry writer for all pressable surfaces; no competing CSS :active transforms. */
+[data-living] { translate:var(--live-x,0px) var(--live-y,0px); scale:var(--live-s,1); rotate:var(--live-r,0deg); }
+[data-living][data-held] { will-change:translate,scale,rotate; }
+/* Panel opens from its triggering control, and reverses along the same path. */
+.sheet[data-origin] { transform:translate(var(--origin-x,0px),var(--origin-y,20px)) scale(var(--origin-sx,.9),var(--origin-sy,.9)); transform-origin:center; opacity:0; transition:transform .50s var(--motion-elastic),opacity .30s var(--motion-out),visibility 0s .50s; }
+.sheet[data-origin].open { transform:translate(0,0) scale(1); opacity:1; transition-delay:0s; }
+.sheet.open .sec,.sheet.open .sbod { animation:none; }
+.scrim { transition:opacity .35s var(--motion-out); }
+/* The small detached control surfaces use the real optical lens when supported. */
+.md3p-ov,.md3p-cm { border:1px solid #ffffff20; background-color:#14151dcc; }
+@supports (backdrop-filter:blur(1px)) {
+ .md3p-ov,.md3p-cm { backdrop-filter:blur(16px) saturate(135%); }
+}
+[data-refraction] :is(.bar,.dock-i,.fab,.toast,.md3p-ov,.md3p-cm)[data-glass-lens] { backdrop-filter:var(--glass-lens) blur(1.15px) saturate(145%); -webkit-backdrop-filter:var(--glass-lens) blur(1.15px) saturate(145%); border-color:var(--line); }
+[data-refraction] :is(.bar,.dock-i,.fab,.toast)[data-glass-lens] { background-image:linear-gradient(155deg,color-mix(in srgb,var(--rim) 17%,transparent),transparent 45%,transparent 78%,color-mix(in srgb,var(--rim) 10%,transparent)); }
+.lbt button,.lbn { border:1px solid #ffffff20; }
+.ink,.md3p-rc { display:none!important; }
+@media(prefers-reduced-motion:reduce) { [data-living] { translate:none!important; scale:none!important; rotate:none!important; } }
+@media(prefers-reduced-transparency:reduce) { :is(.bar,.dock-i,.fab,.toast) { background:var(--flat); backdrop-filter:none!important; -webkit-backdrop-filter:none!important; } }
+@media(forced-colors:active) { :where(button,input,textarea,select,[tabindex]):focus-visible { outline:1px solid Highlight!important; outline-offset:1px; } }
+/* Extra small, detached overlay surfaces: no optical effects on form controls. */
+.lbn,.md3p-gfb { border:1px solid #ffffff20; background-color:#20222b9c; }
+[data-refraction] :is(.lbn,.md3p-gfb)[data-glass-lens] { --lens-tint:rgba(15,16,24,.46); backdrop-filter:var(--glass-lens) blur(1.15px) saturate(145%); -webkit-backdrop-filter:var(--glass-lens) blur(1.15px) saturate(145%); }
+@media(prefers-reduced-transparency:reduce) { .lbn,.md3p-gfb { background:#20212a; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; } }

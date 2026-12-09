@@ -1,4 +1,4 @@
-import { morphPlay, stopSpring } from './motion.js';
+import { morphPlay, stopSpring } from './motion.js?v=4';
 export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   const sources = Array.isArray(srcOrList)
     ? srcOrList.filter(Boolean)

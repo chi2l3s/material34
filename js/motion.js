@@ -53,11 +53,7 @@ export function initMotion() {
   for (const [id,label] of Object.entries(labels)) document.getElementById(id)?.setAttribute('aria-label',label);
   const root=document.body;
   new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1){if(n.matches('.ms'))decorate(n);n.querySelectorAll('.ms').forEach(decorate);}}).observe(root,{childList:true,subtree:true});
-  // Press/release is interruptible and reversible, not a queued animation.
-  const active=new Map();const selector='.ib,.dab,.btn,.qt,.chip,.lbt button,.md3p-btn,.glass-trigger';
-  function release(e){const el=active.get(e.pointerId);if(!el)return;active.delete(e.pointerId);spring(el,.9,1,v=>{el.style.scale=v===1?'':String(v)},330,30);}
-  root.addEventListener('pointerdown',e=>{const el=e.target.closest(selector);if(!el||el.disabled||reduced.matches)return;active.set(e.pointerId,el);spring(el,1,.91,v=>el.style.scale=String(v),400,35);},{passive:true});
-  window.addEventListener('pointerup',release,{passive:true});window.addEventListener('pointercancel',release,{passive:true});window.addEventListener('blur',()=>{for(const [pointerId] of active)release({pointerId})});
+
 }
 // Real SVG path interpolation: two matching polygons, each with four vertices.
 const playShapes=[[8,5,16,9,16,15,8,19,16,9,20,12,16,15,16,9],[6,5,10,5,10,19,6,19,14,5,18,5,18,19,14,19]];

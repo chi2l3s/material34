@@ -1,8 +1,9 @@
+import { preparePanelOrigin } from './living.js?v=4';
 import { queryText, writeQuery } from './query.js';
 import { upgradeSelects } from './controls.js';
 import { S, QUICK, SAFE, PAGE, rebuildExclude, unique, isFav, toggleFav, save } from './state.js';
 import { fetchAc, fetchPosts, filterPosts, isVideo, videoSrcs } from './api.js?v=3';
-import { buildPlayer } from './player.js';
+import { buildPlayer } from './player.js?v=4';
 
 export const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -488,6 +489,7 @@ export function openSheet(mode) {
     };
   }
   upgradeSelects(body);
+  preparePanelOrigin($('sheet'));
   $('scrim').classList.add('open');
   $('sheet').inert = false;
   $('sheet').classList.add('open');

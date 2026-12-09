@@ -1,7 +1,7 @@
 /* Resolution-aware convex glass. No scene capture, network or animation loop. */
 const NS = 'http://www.w3.org/2000/svg';
 const XLINK = 'http://www.w3.org/1999/xlink';
-const SELECTOR = '.bar,.dock-i,.sheet,.fab,.toast,.md3p-ov,.md3p-cm';
+const SELECTOR = '.bar,.dock-i,.fab,.toast,.md3p-ov,.md3p-cm,.lbn,.md3p-gfb';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const make = (name, attrs = {}) => {
   const node = document.createElementNS(NS, name);
