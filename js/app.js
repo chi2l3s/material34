@@ -1,14 +1,14 @@
 import { readQuery, queryText } from './query.js';
 import { initRefraction } from "./refraction.js?v=4";
 import { initMotion } from './motion.js?v=4';
-import { initLiving } from './living.js?v=4';
+import { initLiving } from './living.js?v=5';
 import { S, load, save, rebuildExclude, unique } from './state.js';
 import { fetchAc } from './api.js?v=3';
 import {
   $, toast, syncTog, hint, renderQ, renderChips,
   closeAc, renderAc, hlAc, selAc, doSearch,
   openLb, closeLb, openSheet, closeSheet
-} from './ui.js?v=4';
+} from './ui.js?v=5';
 
 load();
 const restored = readQuery();

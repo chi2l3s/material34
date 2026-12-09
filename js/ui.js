@@ -1,6 +1,6 @@
-import { preparePanelOrigin } from './living.js?v=4';
+import { SurfaceMorph } from './surface-morph.js?v=1';
 import { queryText, writeQuery } from './query.js';
-import { upgradeSelects } from './controls.js';
+import { upgradeSelects } from './controls.js?v=2';
 import { S, QUICK, SAFE, PAGE, rebuildExclude, unique, isFav, toggleFav, save } from './state.js';
 import { fetchAc, fetchPosts, filterPosts, isVideo, videoSrcs } from './api.js?v=3';
 import { buildPlayer } from './player.js?v=4';
@@ -341,6 +341,7 @@ export function closeLb() {
   box.replaceChildren();
 }
 
+let sheetMotion;
 export function openSheet(mode) {
   const body = $('sBody');
   if (mode === 'filters') {
@@ -489,14 +490,10 @@ export function openSheet(mode) {
     };
   }
   upgradeSelects(body);
-  preparePanelOrigin($('sheet'));
-  $('scrim').classList.add('open');
-  $('sheet').inert = false;
-  $('sheet').classList.add('open');
+  sheetMotion ??= new SurfaceMorph($('sheet'), $('scrim'), closeSheet);
+  sheetMotion.open($({filters:'btnFilt',tags:'btnTags',key:'btnKey',favs:'btnFavs'}[mode]));
 }
 
 export function closeSheet() {
-  $('scrim').classList.remove('open');
-  $('sheet').classList.remove('open');
-  $('sheet').inert = true;
+  sheetMotion?.close();
 }

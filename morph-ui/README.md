@@ -1,0 +1,5 @@
+# Living Motion — standalone component
+
+Start a static server in this folder: `python -m http.server 8080`, then open `http://localhost:8080`. GitHub Pages also works. No dependencies.
+
+Use `morph.css` and `morph.js`. The trigger and `.morph-surface` can be anywhere in the document (the surface is moved to body). The latter must contain `[data-morph-glyph]` and `[data-morph-content]`. The glyph is a visual copy of the trigger icon. Set the panel accessible name and trigger label. Construct `new MorphMenu(trigger, surface, {width: 360, gap: 12, radius: 26})`. Methods: `open()`, `close()`, `toggle()`, `destroy()`. The surface must be hidden initially. Buttons with `[data-morph-close]` close it. The CSS custom properties `--morph-button`, `--morph-panel`, `--morph-line` customize the two end materials. Keep the final content width independent from the animated surface. The demo uses a matte panel, not optical refraction; a glass dock stays separate. Blur is an approximation using directional SVG Gaussian blur and spring velocity, not camera shutter simulation. Reduced-motion mode skips the animation. No external API or media content is used.

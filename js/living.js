@@ -74,30 +74,6 @@ export function initLiving() {
     const input=e.target.closest('.sw2 input[type=checkbox]');
     if(input&&dragClicks.has(input)){dragClicks.delete(input);e.preventDefault();e.stopImmediatePropagation();}
   },true);
-  // Keep the source, then measure the panel after the app has built its content.
-  document.addEventListener('click',e=>{
-    const trigger=e.target.closest('#btnFilt,#btnTags,#btnKey,#btnFavs');
-    if(trigger) panelAnchor=trigger;
-  },true);
   reduced.addEventListener('change',()=>{if(reduced.matches){for(const id of pointers.keys())release(id,true);wake();}});
 }
 
-let panelAnchor=null;
-export function preparePanelOrigin(sheet){
-  if(sheet.classList.contains('open'))return;
-  const trigger=panelAnchor;panelAnchor=null;
-  if(!trigger?.isConnected||matchMedia('(prefers-reduced-motion: reduce)').matches){sheet.removeAttribute('data-origin');return;}
-  const a=trigger.getBoundingClientRect();
-  const w=sheet.offsetWidth,h=sheet.offsetHeight;if(!w||!h)return;
-  const cs=getComputedStyle(sheet);const right=parseFloat(cs.right)||0,bottom=parseFloat(cs.bottom)||0;
-  const left=innerWidth-right-w,top=innerHeight-bottom-h;
-  sheet.style.transition='none';
-  sheet.style.setProperty('--origin-x',`${a.left+a.width/2-left-w/2}px`);
-  sheet.style.setProperty('--origin-y',`${a.top+a.height/2-top-h/2}px`);
-  sheet.style.setProperty('--origin-sx',String(clamp(a.width/w,.08,.28)));
-  sheet.style.setProperty('--origin-sy',String(clamp(a.height/h,.05,.22)));
-  sheet.setAttribute('data-origin','');
-  void sheet.offsetWidth;
-  sheet.style.removeProperty('transition');
-  void sheet.offsetWidth;
-}

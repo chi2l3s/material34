@@ -1,0 +1,9 @@
+.morph-filter-def{position:absolute;pointer-events:none;overflow:hidden}
+[data-morph-source]{opacity:0!important;pointer-events:none!important}
+.morph-scrim{position:fixed;inset:0;background:#000;opacity:0;z-index:900;touch-action:none}
+.morph-surface{--morph-button:#393b48;--morph-panel:#24252c;--morph-line:#ffffff1a;position:fixed;z-index:901;top:0;left:0;overflow:hidden;isolation:isolate;border:1px solid var(--morph-line);box-sizing:border-box;background:var(--morph-panel);background:color-mix(in srgb,var(--morph-panel) var(--morph-fill,0%),var(--morph-button));color:#f3f2f6;transform-origin:top left;box-shadow:none;}
+.morph-surface[hidden],.morph-scrim[hidden]{display:none!important}
+[data-morph-content]{position:absolute;top:0;left:0;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;opacity:0;scrollbar-width:thin;}
+[data-morph-glyph]{position:absolute;left:50%;top:50%;display:grid;place-items:center;pointer-events:none;transform:translate(-50%,-50%);}
+@media(prefers-reduced-motion:reduce){.morph-surface{filter:none!important}}
+@media(forced-colors:active){.morph-surface{border:1px solid CanvasText;background:Canvas;color:CanvasText}}

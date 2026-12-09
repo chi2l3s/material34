@@ -81,9 +81,6 @@ input[type=range]::-moz-range-thumb { background:#fafafa; border:1px solid #0000
 /* One geometry writer for all pressable surfaces; no competing CSS :active transforms. */
 [data-living] { translate:var(--live-x,0px) var(--live-y,0px); scale:var(--live-s,1); rotate:var(--live-r,0deg); }
 [data-living][data-held] { will-change:translate,scale,rotate; }
-/* Panel opens from its triggering control, and reverses along the same path. */
-.sheet[data-origin] { transform:translate(var(--origin-x,0px),var(--origin-y,20px)) scale(var(--origin-sx,.9),var(--origin-sy,.9)); transform-origin:center; opacity:0; transition:transform .50s var(--motion-elastic),opacity .30s var(--motion-out),visibility 0s .50s; }
-.sheet[data-origin].open { transform:translate(0,0) scale(1); opacity:1; transition-delay:0s; }
 .sheet.open .sec,.sheet.open .sbod { animation:none; }
 .scrim { transition:opacity .35s var(--motion-out); }
 /* The small detached control surfaces use the real optical lens when supported. */

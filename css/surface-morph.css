@@ -1,0 +1,19 @@
+/* One continuous panel shell. No shadows, rings, or glass on the contents. */
+.morph-def{position:absolute;overflow:hidden;pointer-events:none}
+[data-morph-source]{opacity:0!important;pointer-events:none!important}
+.sheet,.sheet.open{transition:none;animation:none}
+.sheet .morph-inner{display:flex;flex-direction:column;flex:1;min-height:0;max-height:100%;width:100%;overflow:hidden}
+.sheet .morph-inner>.sh,.sheet .morph-inner>.sf{flex-shrink:0}
+.sheet .morph-inner>.sbod{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+.morph-glyph{display:none;pointer-events:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1}
+.sheet[data-morphing]{top:0;left:0;right:auto;bottom:auto;max-height:none;min-height:0;max-width:none;transform-origin:top left;overflow:hidden;opacity:1;visibility:visible;transition:none!important;pointer-events:none;background:color-mix(in srgb,var(--flat) var(--morph-fill,0%),var(--morph-source-color,var(--flat-control)));contain:layout paint style}
+.sheet[data-morphing] .morph-inner{position:absolute;inset:0 auto auto 0;max-height:none;opacity:var(--morph-progress,0);pointer-events:none;transform:translateY(calc((1 - var(--morph-progress,0)) * 9px))}
+.sheet[data-morphing] .morph-glyph{display:grid;place-items:center}
+.sheet[data-morphing] .morph-glyph .ms{font-size:23px}
+.sheet[data-morphing] .morph-glyph svg{width:24px;height:24px}
+.scrim[data-morph-scrim]{transition:none;touch-action:none}
+.sheet .sec,.sheet .sbod{animation:none!important}
+@media(max-width:540px){.sheet:not([data-morphing]) .morph-inner{max-height:min(calc(86dvh - 2px),798px)}}
+@media(prefers-reduced-motion:reduce){.sheet[data-morphing]{filter:none!important}}
+.glass-options[inert]{pointer-events:none}
+.scrim.open{overscroll-behavior:contain}
