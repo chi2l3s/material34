@@ -2,12 +2,12 @@ import { readQuery, queryText } from './query.js';
 import { initRefraction } from "./refraction.js";
 import { initMotion } from './motion.js';
 import { S, load, save, rebuildExclude, unique } from './state.js';
-import { fetchAc } from './api.js';
+import { fetchAc } from './api.js?v=3';
 import {
   $, toast, syncTog, hint, renderQ, renderChips,
   closeAc, renderAc, hlAc, selAc, doSearch,
   openLb, closeLb, openSheet, closeSheet
-} from './ui.js';
+} from './ui.js?v=3';
 
 load();
 const restored = readQuery();
@@ -114,20 +114,34 @@ $('btnFavs').onclick = () => openSheet('favs');
 $('more').onclick = () => doSearch(false);
 $('logo').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
-let scrollLock = false, scrollFrame = 0;
+let scrollFrame = 0;
 window.addEventListener('scroll', () => {
   if (scrollFrame) return;
   scrollFrame = requestAnimationFrame(() => {
-  scrollFrame = 0;
-  $('bar').classList.toggle('sc', window.scrollY > 8);
-  $('top').classList.toggle('show', window.scrollY > 500);
-  if (scrollLock || S.loading || !S.more) return;
-  if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 1400) {
-    scrollLock = true;
-    doSearch(false).then(() => setTimeout(() => { scrollLock = false; }, 500));
-  }
+    scrollFrame = 0;
+    $('bar').classList.toggle('sc', window.scrollY > 8);
+    $('top').classList.toggle('show', window.scrollY > 500);
   });
-}, { passive: true });
+}, {passive:true});
+// Trigger only near the stable footer; avoid polling layout on every scroll.
+if ('IntersectionObserver' in window) {
+  const footer = $('feedFooter');
+  let near = false, autoBusy = false;
+  async function loadNear() {
+    if (autoBusy || S.loading || !S.more || $('lm').hidden || !S.uid || !S.key) return;
+    if (footer.getBoundingClientRect().top > innerHeight + 800) return;
+    autoBusy = true;
+    try { await doSearch(false); }
+    finally { autoBusy = false; }
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    near = entry.isIntersecting;
+    if (near) loadNear();
+  }, {rootMargin:'0px 0px 800px 0px'});
+  observer.observe(footer);
+  // Recheck after a successful append, not after errors or empty filtered pages.
+  document.addEventListener('feed:updated', () => requestAnimationFrame(loadNear));
+}
 
 $('top').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 

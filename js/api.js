@@ -20,7 +20,7 @@ export async function fetchAc(q, isEx) {
   }).filter(x => x.value);
 }
 
-export async function fetchPosts(page) {
+export async function fetchPosts(page, {signal} = {}) {
   if (!S.uid || !S.key) return null;
   const tags = S.tags.slice();
   S.exclude.forEach(t => tags.push('-' + t));
@@ -40,7 +40,7 @@ export async function fetchPosts(page) {
   let url = 'https://api.rule34.xxx/index.php?' + params;
   if (S.cors) url = S.cors + encodeURIComponent(url);
 
-  const res = await fetch(url);
+  const res = await fetch(url, {signal});
   const text = await res.text();
   if (!res.ok) throw new Error('HTTP ' + res.status);
   if (!text.trim()) throw new Error('Пустой ответ');

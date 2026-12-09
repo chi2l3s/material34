@@ -21,3 +21,35 @@ input[type=range]{appearance:none;-webkit-appearance:none;border:0;border-radius
 @media(max-width:540px){.seg{gap:3px;padding:3px}.segb{gap:4px}.segb .ms{font-size:17px}.dock-i{gap:5px;padding:6px}.dab{width:38px}}
 @media(max-width:350px){.segb>span:not(.ms){display:none}.segb{min-width:42px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+
+/* Stable dimensions and accessible, compact glass switches. */
+body{font-family:Nunito,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea,select{font-family:inherit}
+html{scrollbar-gutter:stable;overflow-anchor:auto}
+body,#grid{overflow-anchor:auto}
+.sbod{scrollbar-gutter:stable;scrollbar-width:thin}
+.row>label:first-child{min-width:0;flex:1 1 auto;cursor:pointer;font-weight:650}
+.row>.sw2{--switch-w:56px;--switch-h:32px;--knob:26px;--travel:24px;position:relative;display:block;flex:0 0 var(--switch-w);width:var(--switch-w);min-width:var(--switch-w);max-width:var(--switch-w);height:var(--switch-h);margin:0;isolation:isolate}
+.row>.sw2 .sl{position:absolute;inset:0;border:1px solid var(--edge);border-radius:100px;background:color-mix(in srgb,var(--outv) 65%,transparent);box-shadow:inset 0 1px 3px #0003,inset 0 -1px 0 #ffffff17;transition:background .28s var(--ease),border-color .28s}
+.row>.sw2 .sl:before{content:"";position:absolute;top:2px;left:2px;bottom:auto;width:var(--knob);height:var(--knob);border:1px solid #ffffffa6;box-sizing:border-box;border-radius:100px;background:linear-gradient(145deg,#fff 5%,#f6f7fc 45%,#cbd1e0 100%);box-shadow:0 2px 5px #0004,inset 0 1px 1px #fff;transform:translateX(0);transition:transform .39s cubic-bezier(.22,1.08,.32,1),box-shadow .24s;will-change:auto}
+.row>.sw2 input:checked+.sl{background:linear-gradient(145deg,color-mix(in srgb,var(--p) 70%,white),var(--p));border-color:color-mix(in srgb,var(--p) 75%,white);box-shadow:inset 0 1px 2px #ffffff65,0 0 10px color-mix(in srgb,var(--p) 16%,transparent)}
+.row>.sw2 input:checked+.sl:before{transform:translateX(var(--travel))}
+.row>.sw2 input:active+.sl:before{width:var(--knob);transform:scale(.88)}
+.row>.sw2 input:checked:active+.sl:before{transform:translateX(var(--travel)) scale(.88)}
+.row>.sw2 input:focus-visible+.sl{outline:2px solid var(--p);outline-offset:3px}
+/* The grid itself is never used as a loading placeholder. */
+#grid{grid-auto-rows:auto;align-items:start}
+#grid>.card{width:100%;min-width:0;min-height:0;aspect-ratio:1;contain:layout paint style;content-visibility:auto;contain-intrinsic-size:none;animation:none}
+#grid>.card img{aspect-ratio:1;opacity:0;transition:opacity .22s ease-out}
+#grid>.card img.is-ready{opacity:1}
+#grid>.card img.is-error{visibility:hidden}
+.feed-footer{min-height:72px;display:grid;place-items:center;overflow-anchor:none}
+.feed-footer>.lm,.feed-footer>.st{grid-area:1/1;width:100%;margin:0;padding:12px}
+.feed-footer [hidden]{display:none!important}
+.feed-footer .lm .btn{min-width:112px}
+.feed-footer .lm .btn:disabled{opacity:.7;cursor:progress}
+.feed-footer .lm .btn:disabled .ms{animation:feed-pulse .8s ease-in-out infinite alternate}
+@keyframes feed-pulse{to{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.row>.sw2 .sl:before,#grid>.card img{transition:none!important}.feed-footer .lm .btn:disabled .ms{animation:none}}
+
+.feed-footer[data-error]>.st{grid-area:2/1;padding:0 12px 12px}

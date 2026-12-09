@@ -17,7 +17,7 @@ export const S = {
   tags: [], manualExclude: [], exclude: SAFE.slice(),
   video: false, trad: false, noAI: false,
   rating: '', minScore: 0, type: 'all', sort: 'id',
-  page: 0, posts: [], loading: false, more: true, prefetch: null,
+  page: 0, posts: [], loading: false, more: true,
   idx: -1, ac: [], acI: -1,
   favs: {}, folders: { default: { name: 'Избранное', ids: [] } }, curFolder: 'default',
   theme: 'auto', customBL: [],

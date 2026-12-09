@@ -1,7 +1,7 @@
 import { queryText, writeQuery } from './query.js';
 import { upgradeSelects } from './controls.js';
-import { S, QUICK, SAFE, rebuildExclude, unique, isFav, toggleFav, save } from './state.js';
-import { fetchAc, fetchPosts, filterPosts, isVideo, videoSrcs } from './api.js';
+import { S, QUICK, SAFE, PAGE, rebuildExclude, unique, isFav, toggleFav, save } from './state.js';
+import { fetchAc, fetchPosts, filterPosts, isVideo, videoSrcs } from './api.js?v=3';
 import { buildPlayer } from './player.js';
 
 export const $ = id => document.getElementById(id);
@@ -116,67 +116,68 @@ export function selAc(it) {
 }
 
 let searchEpoch = 0;
+let controller = null, pendingPage = null;
+const seenIds = new Set();
+const setFooter = (mode, message = '') => {
+  const lm = $('lm'), status = $('st'), button = $('more');
+  lm.hidden = !['ready', 'loading'].includes(mode);
+  status.hidden = !message;
+  status.textContent = message;
+  $('feedFooter').toggleAttribute('data-error', !!message && mode === 'ready');
+  button.disabled = mode === 'loading';
+  $('moreLabel').textContent = mode === 'loading' ? 'Загрузка…' : 'Ещё';
+};
+// A pending prefetch is shared by the next load, rather than requested twice.
+function requestPage(page, epoch) {
+  if (pendingPage?.page === page && pendingPage.epoch === epoch) return pendingPage.promise;
+  const promise = fetchPosts(page, { signal: controller.signal });
+  pendingPage = {page, epoch, promise};
+  promise.catch(() => { if (pendingPage?.promise === promise) pendingPage = null; });
+  return promise;
+}
 export async function doSearch(reset) {
-  if (reset) { writeQuery(); searchEpoch++; }
-  if (S.loading && !reset) return;
-  const epoch = searchEpoch;
+  if (!reset && (S.loading || !S.more)) return;
   if (reset) {
-    S.page = 0; S.posts = []; S.more = true; S.prefetch = null;
-    $('grid').innerHTML = '';
-    window.scrollTo(0, 0);
+    writeQuery(); searchEpoch++;
+    controller?.abort(); pendingPage = null;
+    controller = new AbortController(); seenIds.clear();
+    S.page = 0; S.posts = []; S.more = true;
+    $('grid').replaceChildren();
+    window.scrollTo({top:0, behavior:'instant'});
   }
-  if (!S.more) return;
+  if (!controller) controller = new AbortController();
+  const epoch = searchEpoch;
   S.loading = true;
-  if (reset || !S.posts.length) {
-    $('st').style.display = 'block';
-    $('st').innerHTML = '<div class="sp"></div>';
-  } else {
-    for (let i = 0; i < 6; i++) {
-      const s = document.createElement('div');
-      s.className = 'skel'; s.dataset.skel = '1';
-      $('grid').appendChild(s);
-    }
-  }
-  $('lm').style.display = 'none';
-  const anchorY = window.scrollY;
+  setFooter('loading');
+  let advanced = false;
   try {
-    let posts = S.prefetch;
-    S.prefetch = null;
-    if (!posts) posts = await fetchPosts(S.page);
+    const posts = await requestPage(S.page, epoch);
     if (epoch !== searchEpoch) return;
-    $('grid').querySelectorAll('[data-skel]').forEach(e => e.remove());
-    if (!posts) {
-      $('st').style.display = 'block';
-      $('st').innerHTML = 'Нужен API-ключ';
-      S.loading = false;
-      return;
-    }
-    if (!posts.length) {
-      S.more = false;
-      $('st').innerHTML = S.posts.length ? '' : 'Ничего не найдено';
-      if (S.posts.length) $('st').style.display = 'none';
-    } else {
-      const f = filterPosts(posts);
-      S.posts = S.posts.concat(f);
-      S.page++;
-      renderGrid(f);
-      $('st').style.display = 'none';
-      $('lm').style.display = 'flex';
-      if (posts.length < 24) S.more = false;
-      if (!reset) {
-        requestAnimationFrame(() => {
-          if (Math.abs(window.scrollY - anchorY) > 80) window.scrollTo(0, anchorY);
-        });
-      }
-      if (S.more) fetchPosts(S.page).then(d => { if (epoch === searchEpoch) S.prefetch = d; }).catch(() => {});
-    }
+    pendingPage = null;
+    if (!posts) { S.more = false; setFooter('end', 'Нужен API-ключ'); return; }
+    if (!posts.length) { S.more = false; setFooter('end', S.posts.length ? '' : 'Ничего не найдено'); return; }
+    const fresh = filterPosts(posts).filter(p => {
+      const id = String(p.id);
+      if (seenIds.has(id)) return false;
+      seenIds.add(id); return true;
+    });
+    S.posts.push(...fresh);
+    S.page++;
+    renderGrid(fresh);
+    advanced = fresh.length > 0;
+    S.more = posts.length >= PAGE;
+    setFooter(S.more ? 'ready' : 'end', !S.more && !S.posts.length ? 'Ничего не найдено' : '');
+    if (S.more) requestPage(S.page, epoch).catch(() => {});
   } catch (err) {
-    if (epoch !== searchEpoch) return;
-    $('grid').querySelectorAll('[data-skel]').forEach(e => e.remove());
-    $('st').style.display = 'block';
-    $('st').textContent = err.message;
+    if (epoch !== searchEpoch || err.name === 'AbortError') return;
+    pendingPage = null;
+    setFooter('ready', err.message);
+  } finally {
+    if (epoch === searchEpoch) {
+      S.loading = false;
+      if (advanced) document.dispatchEvent(new Event('feed:updated'));
+    }
   }
-  S.loading = false;
 }
 
 function renderGrid(posts) {
@@ -185,12 +186,16 @@ function renderGrid(posts) {
     const idx = S.posts.length - posts.length + i;
     const card = document.createElement('div');
     card.className = 'card' + (isFav(p.id) ? ' isfav' : '');
-    card.style.animationDelay = (i % 12) * 0.02 + 's';
     card.innerHTML =
-      `<img src="${esc(p.preview_url || p.sample_url || '')}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` +
+      `<img src="${esc(p.preview_url || p.sample_url || '')}" alt="" width="256" height="256" loading="${idx < 8 ? 'eager' : 'lazy'}" decoding="async" fetchpriority="${idx < 4 ? 'high' : 'auto'}" referrerpolicy="no-referrer">` +
       '<span class="ms fav">favorite</span>' +
       (isVideo(p) ? '<div class="bd"><span class="ms" style="font-size:12px">play_circle</span></div>' : '') +
       `<div class="sc"><span class="ms" style="font-size:10px">star</span>${p.score || 0}</div>`;
+    const img = card.querySelector('img');
+    const ready = () => img.classList.add('is-ready');
+    img.addEventListener('load', ready, {once:true});
+    img.addEventListener('error', () => img.classList.add('is-error'), {once:true});
+    if (img.complete && img.naturalWidth) ready();
     let lastTap = 0;
     card.onclick = () => {
       const now = Date.now();
@@ -360,9 +365,9 @@ export function openSheet(mode) {
         <option value="random"${S.sort === 'random' ? ' selected' : ''}>Случайно</option>
       </select></div></div>
       <div class="sec"><h3>Переключатели</h3>
-        <div class="row"><label>Без AI</label><label class="sw2"><input type="checkbox" id="fAI"${S.noAI ? ' checked' : ''}><span class="sl"></span></label></div>
-        <div class="row"><label>Традиционное</label><label class="sw2"><input type="checkbox" id="fTrad"${S.trad ? ' checked' : ''}><span class="sl"></span></label></div>
-        <div class="row"><label>Только видео</label><label class="sw2"><input type="checkbox" id="fVid"${S.video ? ' checked' : ''}><span class="sl"></span></label></div>
+        <div class="row"><label for="fAI">Без AI</label><label class="sw2"><input type="checkbox" role="switch" aria-label="Без AI" id="fAI"${S.noAI ? ' checked' : ''}><span class="sl"></span></label></div>
+        <div class="row"><label for="fTrad">Традиционное</label><label class="sw2"><input type="checkbox" role="switch" aria-label="Традиционное" id="fTrad"${S.trad ? ' checked' : ''}><span class="sl"></span></label></div>
+        <div class="row"><label for="fVid">Только видео</label><label class="sw2"><input type="checkbox" role="switch" aria-label="Только видео" id="fVid"${S.video ? ' checked' : ''}><span class="sl"></span></label></div>
       </div>
       <div class="sec"><h3>Чёрный список</h3><div class="fld"><textarea id="fBL" placeholder="tag1 tag2">${esc(S.customBL.join(' '))}</textarea></div></div>
       <div class="sec"><h3>Тема</h3><div class="fld"><select id="fTheme">
