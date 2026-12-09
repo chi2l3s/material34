@@ -1,5 +1,10 @@
 import { S, PAGE } from './state.js';
 
+function https(u) {
+  if (!u) return '';
+  return String(u).replace(/^http:\/\//i, 'https://');
+}
+
 export async function fetchAc(q, isEx) {
   let url = 'https://api.rule34.xxx/autocomplete.php?q=' + encodeURIComponent(q);
   if (S.cors) url = S.cors + encodeURIComponent(url);
@@ -62,8 +67,23 @@ export function isVideo(p) {
   return /\.(webm|mp4)/i.test(p.file_url || '') || /\.(webm|mp4)/i.test(p.sample_url || '');
 }
 
+export function videoSrcs(p) {
+  const file = https(p.file_url || '');
+  const sample = https(p.sample_url || '');
+  const out = [];
+  const push = (u) => {
+    if (u && /\.(webm|mp4)/i.test(u) && out.indexOf(u) < 0) out.push(u);
+  };
+  push(file);
+  push(sample);
+  if (!out.length) {
+    if (file) out.push(file);
+    else if (sample) out.push(sample);
+  }
+  return out;
+}
+
 export function videoSrc(p) {
-  return (p.sample_url && /\.(webm|mp4)/i.test(p.sample_url))
-    ? p.sample_url
-    : (p.file_url || p.sample_url);
+  const list = videoSrcs(p);
+  return list[0] || '';
 }
