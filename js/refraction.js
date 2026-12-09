@@ -87,7 +87,7 @@ export function initRefraction() {
         const f=make('filter',{id:item.id,x:0,y:0,width:w,height:h,filterUnits:'userSpaceOnUse',primitiveUnits:'userSpaceOnUse','color-interpolation-filters':'sRGB'});
         const img=make('feImage',{x:0,y:0,width:w,height:h,preserveAspectRatio:'none',result:'lens'});
         img.setAttribute('href',map.url); img.setAttributeNS(XLINK,'xlink:href',map.url);
-        f.append(img,make('feDisplacementMap',{in:'SourceGraphic',in2:'lens',scale:map.scale,xChannelSelector:'R',yChannelSelector:'G'}));
+        f.append(img,make('feDisplacementMap',{in:'SourceGraphic',in2:'lens',scale:map.scale,'data-base-scale':map.scale,xChannelSelector:'R',yChannelSelector:'G'}));
         if(item.filter) item.filter.replaceWith(f); else defs.append(f);
         item.filter=f; item.key=key;
         el.style.setProperty('--glass-lens',`url("#${item.id}")`);

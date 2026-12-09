@@ -1,3 +1,4 @@
+import {requestFrame,cancelFrame} from './living-motion/scheduler.js';
 // Shared surface motion. Geometry is measured at endpoints; contents keep final size.
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -18,7 +19,7 @@ export class SurfaceMorph {
       if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();this.onClose();}
       if(e.key==='Tab'&&this.p>=.99)this.trap(e);
     });
-    const resize=()=>{if(!this.raf)return;if(!this.resizeFrame)this.resizeFrame=requestAnimationFrame(()=>{this.resizeFrame=0;this.measure();this.paint()})};
+    const resize=()=>{if(!this.raf)return;if(!this.resizeFrame)this.resizeFrame=requestFrame(()=>{this.resizeFrame=0;this.measure();this.paint()})};
     window.addEventListener('resize',resize,{passive:true});window.visualViewport?.addEventListener('resize',resize,{passive:true});
     this.reduced.addEventListener('change',()=>{if(this.reduced.matches&&(this.target||this.raf))this.finish()});
   }
@@ -50,11 +51,11 @@ export class SurfaceMorph {
   close(){if(!this.target)return;if(!this.raf){this.measure();this.paint();}this.target=0;this.panel.inert=true;this.anchor?.setAttribute('aria-expanded','false');
     if(this.anchor?.isConnected){const a=bounds(this.anchor);if(a.w&&a.h)this.from=a;}
     this.wake();}
-  wake(){if(this.reduced.matches){this.finish();return}if(!this.raf){this.last=performance.now();this.raf=requestAnimationFrame(t=>this.tick(t))}}
+  wake(){if(this.reduced.matches){this.finish();return}if(!this.raf){this.last=performance.now();this.raf=requestFrame(t=>this.tick(t))}}
   tick(now){this.raf=0;let dt=clamp((now-this.last)/1000,.001,.04);this.last=now;
     while(dt>0){const h=Math.min(dt,1/120);dt-=h;this.v+=(300*(this.target-this.p)-30*this.v)*h;this.p+=this.v*h;}
     if(Math.abs(this.target-this.p)<.0015&&Math.abs(this.v)<.025){this.finish();return}
-    this.paint();this.raf=requestAnimationFrame(t=>this.tick(t));
+    this.paint();this.raf=requestFrame(t=>this.tick(t));
   }
   paint(){if(!this.from||!this.to)return;const a=this.from,b=this.to,t=clamp(this.p),s=this.panel.style;
     const w=mix(a.w,b.w,t),h=mix(a.h,b.h,t),x=mix(a.x,b.x,t),y=mix(a.y,b.y,t);
@@ -67,7 +68,7 @@ export class SurfaceMorph {
     if(Math.max(bx,by)>.12&&!this.reduced.matches){this.blur.setAttribute('stdDeviation',`${bx.toFixed(2)} ${by.toFixed(2)}`);s.filter='url(#panel-motion-blur)';}
     else{s.filter='none';this.blur.setAttribute('stdDeviation','0 0');}
   }
-  finish(){cancelAnimationFrame(this.raf);this.raf=0;this.p=this.target;this.v=0;this.paint();
+  finish(){cancelFrame(this.raf);this.raf=0;this.p=this.target;this.v=0;this.paint();
     if(!this.target){
       this.panel.classList.remove('open');this.panel.inert=true;this.scrim.classList.remove('open');delete this.scrim.dataset.morphScrim;this.scrim.style.removeProperty('opacity');
       this.anchor?.removeAttribute('data-morph-source');

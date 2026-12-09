@@ -1,23 +1,6 @@
-// A single on-demand spring scheduler. Stops when all animations settle.
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const jobs = new Map();
-let frame = 0;
-function tick(now) {
-  frame = 0;
-  for (const [key, j] of jobs) {
-    const dt = Math.min(.032, Math.max(.001, (now - j.time) / 1000)); j.time = now;
-    for (let t = dt; t > 0;) { const step = Math.min(t, 1 / 120); t -= step; j.v += ((j.to - j.x) * j.k - j.v * j.d) * step; j.x += j.v * step; }
-    if (reduced.matches || (Math.abs(j.to - j.x) < .001 && Math.abs(j.v) < .015)) { j.draw(j.to); jobs.delete(key); }
-    else j.draw(j.x);
-  }
-  if (jobs.size) frame = requestAnimationFrame(tick);
-}
-export function spring(key, from, to, draw, k = 360, d = 25) {
-  if (reduced.matches) { jobs.delete(key); draw(to); return; }
-  const old = jobs.get(key); jobs.set(key, { x: old?.x ?? from, v: old?.v ?? 0, to, draw, k, d, time: performance.now() });
-  if (!frame) frame = requestAnimationFrame(tick);
-}
-export function stopSpring(key) { jobs.delete(key); }
+// Shared motion physics; icon decoration remains independent.
+import { spring } from './living-motion/spring.js';
+export { spring, stopSpring } from './living-motion/spring.js';
 const ns = 'http://www.w3.org/2000/svg';
 const paths = {
  search:'M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15ZM16 16l5 5',

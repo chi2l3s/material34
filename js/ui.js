@@ -1,6 +1,9 @@
-import { SurfaceMorph } from './surface-morph.js?v=1';
+import { flowSearch } from './living-motion/search.js';
+import { DetailMorph, morphToast } from './living-motion/morph.js';
+import { captureLayout } from './living-motion/layout.js';
+import { SurfaceMorph } from './surface-morph.js?v=2';
 import { queryText, writeQuery } from './query.js';
-import { upgradeSelects } from './controls.js?v=2';
+import { upgradeSelects } from './controls.js?v=3';
 import { S, QUICK, SAFE, PAGE, rebuildExclude, unique, isFav, toggleFav, save } from './state.js';
 import { fetchAc, fetchPosts, filterPosts, isVideo, videoSrcs } from './api.js?v=3';
 import { buildPlayer } from './player.js?v=4';
@@ -8,13 +11,7 @@ import { buildPlayer } from './player.js?v=4';
 export const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-export function toast(m) {
-  const t = $('toast');
-  t.textContent = m;
-  t.classList.add('show');
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove('show'), 2000);
-}
+export function toast(m) { morphToast(m); }
 
 export function syncTog() {
   $('tVid').classList.toggle('on', S.video);
@@ -38,10 +35,12 @@ export function hint() {
 }
 
 export function renderQ(doSearch) {
+  const finishLayout=captureLayout($('qtags'));
   $('qtags').innerHTML = QUICK.map(q => {
     const on = S.tags.includes(q.t) || (q.t === 'video' && S.video);
-    return `<button type="button" class="qt rp${on ? ' on' : ''}" data-t="${q.t}">${q.l}</button>`;
+    return `<button type="button" class="qt rp${on ? ' on' : ''}" data-t="${q.t}" data-layout-key="${q.t}">${q.l}</button>`;
   }).join('');
+  finishLayout();
   $('qtags').querySelectorAll('.qt').forEach(b => {
     b.onclick = () => {
       const t = b.dataset.t;
@@ -86,7 +85,7 @@ export function renderChips(doSearch) {
 }
 
 export function closeAc() {
-  $('ac').classList.remove('open');
+  flowSearch(false);
   S.ac = []; S.acI = -1;
 }
 
@@ -100,7 +99,7 @@ export function renderAc() {
   dd.querySelectorAll('.aci').forEach(el => {
     el.onclick = () => selAc(S.ac[+el.dataset.i]);
   });
-  dd.classList.add('open');
+  flowSearch(true);
 }
 
 export function hlAc() {
@@ -216,8 +215,10 @@ function renderGrid(posts) {
 }
 
 let zScale = 1, zTx = 0, zTy = 0;
+let detailMotion;
 
-export function openLb(idx) {
+export function openLb(idx, source = null) {
+  if(detailMotion && !detailMotion.target && $('lb').classList.contains('open')) return;
   S.idx = idx;
   const p = S.posts[idx];
   if (!p) return;
@@ -327,18 +328,20 @@ export function openLb(idx) {
   }
 
   $('lbi').textContent = `ID ${p.id} · ★ ${p.score || 0} · ${(p.tags || '').split(' ').slice(0, 6).join(' ')}`;
-  $('lb').inert = false;
-  $('lb').classList.add('open');
-  document.body.style.overflow = 'hidden';
+  const panel=$('lb');
+  detailMotion ??= new DetailMorph(panel);
+  if(!panel.classList.contains('open')) { document.body.style.overflow = 'hidden'; detailMotion.open(source || $('grid').children[idx]); }
+  else if(detailMotion.target===0) detailMotion.open(source || $('grid').children[idx]);
 }
 
 export function closeLb() {
-  $('lb').classList.remove('open');
-  document.body.style.overflow = '';
-  $('lb').inert = true;
-  const box = $('lbc');
-  box.querySelector('.md3p')?.dispose?.();
-  box.replaceChildren();
+  if(!detailMotion?.target)return;
+  const box=$('lbc');box.querySelector('video')?.pause();
+  detailMotion.close(()=>{
+    document.body.style.overflow='';
+    box.querySelector('.md3p')?.dispose?.();
+    box.replaceChildren();
+  });
 }
 
 let sheetMotion;
@@ -468,7 +471,7 @@ export function openSheet(mode) {
         const fp = S.favs[id];
         if (!fp) return;
         S.posts = [{ id: fp.id, preview_url: fp.preview, sample_url: fp.sample, file_url: fp.file, tags: fp.tags, score: fp.score }];
-        openLb(0); closeSheet();
+        openLb(0, c); closeSheet();
       };
     });
     $('expFav').onclick = () => {

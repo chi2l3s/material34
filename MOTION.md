@@ -1,7 +1,20 @@
-# Living Motion — UI update
+# Living Motion II
 
-The existing shared sheet is the animated shell for its four launch buttons. `js/surface-morph.js` interpolates its position, width, height, and corner radius using a spring with retained velocity. The inner layout stays at its final dimensions and is revealed progressively. A directional SVG Gaussian blur follows velocity during transitions and is removed at rest. The actual sheet returns to the normal responsive CSS layout when open. No server, npm dependencies, or build step are needed.
+**Everything flows.** UI motion is physical, interruptible and idle by default.
 
-The original data, search, API, and playback modules were not changed. Custom select menus unfold with the existing spring scheduler. Reduced-motion mode skips the spring; keyboard Escape, focus return, and focus trapping are supported.
+## Modules
+- `scheduler.js`: shared on-demand animation frame queue.
+- `spring.js`, `tokens.js`: interruptible spring values and mass presets.
+- `morph.js`, `blur.js`: destination shell morphs and directional velocity blur.
+- `search.js`: joined matte search surface.
+- `dock.js`, `glass.js`: independent active indicators, compact scrolling mode and optional optical intensity changes.
+- `gesture.js`: elastic range feedback; switches build on `living.js` drag behavior.
+- `layout.js`: small stable-key FLIP groups; the infinite feed is deliberately excluded.
 
-Tests: module syntax and isolated Chromium panel fixture (360px and 1024px), including open, close, reverse, reduced-motion, and scrolling content. Full-page navigation was blocked by the test environment; no external API/media was requested. Motion blur is a visual approximation, not physical shutter sampling.
+The previously existing settings-panel `SurfaceMorph` and pointer press engine share the same frame scheduler. The existing glass filters are used on floating chrome, not nested inputs. The card-to-detail transition animates the destination shell using clipping; it is not a morph between two media textures. The toast grows from the most recent interaction when available, otherwise from a compact fallback. Reduced motion disables movement and native input semantics remain available. No npm installation or build is needed.
+
+## Install
+Unpack into the static site root. The archive retains the `material34-main/` prefix. Query, API, and stored state implementations are unchanged. No external API or media endpoint was accessed in validation.
+
+## Validation
+ES-module syntax checks passed. Chromium component checks with a neutral offline fixture passed at 360 and 1024 px: search expansion and collapse, independently active dock pills, settings panel, range bubble, detail shell open/close, and toast cleanup. Full site navigation is blocked in the test environment. Network operation, playback and production FPS were not measured.

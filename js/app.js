@@ -1,14 +1,15 @@
+import { initLivingMotion } from './living-motion/index.js';
 import { readQuery, queryText } from './query.js';
-import { initRefraction } from "./refraction.js?v=4";
-import { initMotion } from './motion.js?v=4';
-import { initLiving } from './living.js?v=5';
+import { initRefraction } from "./refraction.js?v=5";
+import { initMotion } from './motion.js?v=5';
+import { initLiving } from './living.js?v=6';
 import { S, load, save, rebuildExclude, unique } from './state.js';
 import { fetchAc } from './api.js?v=3';
 import {
   $, toast, syncTog, hint, renderQ, renderChips,
   closeAc, renderAc, hlAc, selAc, doSearch,
   openLb, closeLb, openSheet, closeSheet
-} from './ui.js?v=5';
+} from './ui.js?v=6';
 
 load();
 const restored = readQuery();
@@ -16,6 +17,7 @@ $('q').value = queryText();
 initMotion();
 initLiving();
 initRefraction();
+initLivingMotion();
 
 let acT, acSeq = 0;
 $('q').addEventListener('input', () => {

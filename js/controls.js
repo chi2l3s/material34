@@ -1,4 +1,4 @@
-import { spring, stopSpring } from './motion.js?v=4';
+import { spring, stopSpring } from './motion.js?v=5';
 // Custom menu buttons backed by the original select value for compatibility.
 // Hidden selects are not interactive; buttons retain keyboard semantics.
 let active;
