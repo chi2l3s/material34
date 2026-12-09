@@ -1,3 +1,4 @@
+import { morphPlay, stopSpring } from './motion.js';
 export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   const sources = Array.isArray(srcOrList)
     ? srcOrList.filter(Boolean)
@@ -41,7 +42,7 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   const prog = el('div', 'md3p-prog');
   const curEl = el('span', 'md3p-time', '0:00');
   const bar = document.createElement('input');
-  bar.type = 'range'; bar.min = '0'; bar.max = '100'; bar.value = '0'; bar.step = '0.1';
+  bar.setAttribute('aria-label', 'Позиция видео'); bar.type = 'range'; bar.min = '0'; bar.max = '100'; bar.value = '0'; bar.step = '0.1';
   const durEl = el('span', 'md3p-time', '0:00');
   prog.append(curEl, bar, durEl);
 
@@ -62,6 +63,7 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
 
   const volSlide = el('div', 'md3p-vs');
   const vol = document.createElement('input');
+  vol.setAttribute('aria-label', 'Громкость');
   vol.type = 'range';
   vol.min = '0';
   vol.max = '1';
@@ -111,7 +113,7 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   let revealed = false;
   let loadTimer = null;
   let userUnmuted = false;
-  let lastVol = 1;
+  let lastVol = 1, disposed = false, centerT = null;
 
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -134,19 +136,11 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   }
 
   function reveal() {
-    if (revealed) return;
+    if (revealed || disposed) return;
     revealed = true;
     clearTimeout(loadTimer);
     loader.style.display = 'none';
-    const vw = video.videoWidth || 16;
-    const vh = video.videoHeight || 9;
-    const maxH = Math.min(window.innerHeight - 110, Math.round((wrap.clientWidth || 320) * (vh / vw)));
-    const target = Math.max(200, maxH || 200);
-    wrap.style.minHeight = wrap.offsetHeight + 'px';
-    void wrap.offsetHeight;
-    wrap.style.minHeight = target + 'px';
     wrap.classList.add('is-ready');
-    setTimeout(() => { wrap.style.minHeight = ''; }, 600);
   }
 
   function showError(msg) {
@@ -170,6 +164,7 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   }
 
   function tryNext(reason) {
+    if (disposed) return;
     srcIdx++;
     if (srcIdx < sources.length) {
       loader.style.display = '';
@@ -194,12 +189,14 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   function setPlayIcon(playing) {
     playBtn.classList.toggle('playing', playing);
     const path = playBtn.querySelector('path');
-    if (path) path.setAttribute('d', playing ? 'M6 5h4v14H6zm8 0h4v14h-4z' : 'M8 5v14l11-7z');
+    morphPlay(path, playing);
+    playBtn.setAttribute('aria-label', playing ? 'Пауза' : 'Воспроизведение');
     const cp = center.querySelector('path');
-    if (cp) cp.setAttribute('d', playing ? 'M6 5h4v14H6zm8 0h4v14h-4z' : 'M8 5v14l11-7z');
+    morphPlay(cp, playing);
     if (revealed) {
       center.classList.add('show');
-      setTimeout(() => center.classList.remove('show'), 450);
+      clearTimeout(centerT);
+      centerT = setTimeout(() => center.classList.remove('show'), 450);
     }
   }
 
@@ -282,8 +279,9 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   }
 
   playBtn.addEventListener('click', e => { e.stopPropagation(); toggle(); });
-  video.addEventListener('play', () => setPlayIcon(true));
+  video.addEventListener('play', () => { if (!disposed) setPlayIcon(true); });
   video.addEventListener('pause', () => {
+    if (disposed) return;
     setPlayIcon(false);
     wrap.classList.add('active');
     clearTimeout(hideT);
@@ -294,6 +292,7 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   });
   video.addEventListener('loadeddata', reveal);
   video.addEventListener('canplay', () => {
+    if (disposed) return;
     reveal();
     if (video.paused) autoPlayMuted();
   });
@@ -428,5 +427,12 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   }
 
   showUI();
+  wrap.dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    [hideT, tapT, loadTimer, centerT].forEach(clearTimeout);
+    stopSpring(playBtn.querySelector('path')); stopSpring(center.querySelector('path'));
+    video.pause(); video.removeAttribute('src'); video.replaceChildren(); video.load();
+  };
   return wrap;
 }

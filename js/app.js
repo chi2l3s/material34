@@ -1,17 +1,14 @@
+import { initMotion } from './motion.js';
 import { S, load, save, rebuildExclude, unique } from './state.js';
 import { fetchAc } from './api.js';
 import {
-  $, toast, ripple, syncTog, hint, renderQ, renderChips,
+  $, toast, syncTog, hint, renderQ, renderChips,
   closeAc, renderAc, hlAc, selAc, doSearch,
   openLb, closeLb, openSheet, closeSheet
 } from './ui.js';
 
 load();
-
-document.body.addEventListener('click', e => {
-  const el = e.target.closest('.rp');
-  if (el) ripple(el, e);
-});
+initMotion();
 
 let acT;
 $('q').addEventListener('input', () => {
@@ -109,8 +106,11 @@ $('btnFavs').onclick = () => openSheet('favs');
 $('more').onclick = () => doSearch(false);
 $('logo').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
-let scrollLock = false;
+let scrollLock = false, scrollFrame = 0;
 window.addEventListener('scroll', () => {
+  if (scrollFrame) return;
+  scrollFrame = requestAnimationFrame(() => {
+  scrollFrame = 0;
   $('bar').classList.toggle('sc', window.scrollY > 8);
   $('top').classList.toggle('show', window.scrollY > 500);
   if (scrollLock || S.loading || !S.more) return;
@@ -118,6 +118,7 @@ window.addEventListener('scroll', () => {
     scrollLock = true;
     doSearch(false).then(() => setTimeout(() => { scrollLock = false; }, 500));
   }
+  });
 }, { passive: true });
 
 $('top').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });

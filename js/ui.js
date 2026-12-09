@@ -12,23 +12,14 @@ export function toast(m) {
   toast._t = setTimeout(() => t.classList.remove('show'), 2000);
 }
 
-export function ripple(el, e) {
-  if (!el || !el.classList.contains('rp')) return;
-  const r = el.getBoundingClientRect();
-  const d = Math.max(r.width, r.height);
-  const ink = document.createElement('span');
-  ink.className = 'ink';
-  ink.style.cssText = `width:${d}px;height:${d}px;left:${(e.clientX ?? r.left + r.width / 2) - r.left - d / 2}px;top:${(e.clientY ?? r.top + r.height / 2) - r.top - d / 2}px`;
-  el.appendChild(ink);
-  setTimeout(() => ink.remove(), 450);
-}
-
 export function syncTog() {
   $('tVid').classList.toggle('on', S.video);
   $('tTrad').classList.toggle('on', S.trad);
   $('tVid').querySelector('.ms').classList.toggle('f', S.video);
   $('tTrad').querySelector('.ms').classList.toggle('f', S.trad);
-  $('seg').dataset.a = (S.trad && !S.video) ? '1' : (S.video && !S.trad) ? '0' : S.trad ? '1' : '0';
+  $('seg').dataset.a = S.video && S.trad ? 'both' : S.trad ? '1' : S.video ? '0' : 'none';
+  $('tVid').setAttribute('aria-pressed', String(S.video));
+  $('tTrad').setAttribute('aria-pressed', String(S.trad));
 }
 
 export function hint() {
@@ -216,7 +207,8 @@ export function openLb(idx) {
   if (!p) return;
   zScale = 1; zTx = 0; zTy = 0;
   const box = $('lbc');
-  box.innerHTML = '';
+  box.querySelector('.md3p')?.dispose?.();
+  box.replaceChildren();
 
   $('lbHeart').querySelector('.ms').classList.toggle('f', isFav(p.id));
   $('lbHeart').onclick = () => {
@@ -319,6 +311,7 @@ export function openLb(idx) {
   }
 
   $('lbi').textContent = `ID ${p.id} · ★ ${p.score || 0} · ${(p.tags || '').split(' ').slice(0, 6).join(' ')}`;
+  $('lb').inert = false;
   $('lb').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
@@ -326,8 +319,10 @@ export function openLb(idx) {
 export function closeLb() {
   $('lb').classList.remove('open');
   document.body.style.overflow = '';
-  const v = $('lbc').querySelector('video');
-  if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+  $('lb').inert = true;
+  const box = $('lbc');
+  box.querySelector('.md3p')?.dispose?.();
+  box.replaceChildren();
 }
 
 export function openSheet(mode) {
@@ -478,10 +473,12 @@ export function openSheet(mode) {
     };
   }
   $('scrim').classList.add('open');
+  $('sheet').inert = false;
   $('sheet').classList.add('open');
 }
 
 export function closeSheet() {
   $('scrim').classList.remove('open');
   $('sheet').classList.remove('open');
+  $('sheet').inert = true;
 }

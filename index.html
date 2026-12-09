@@ -2,14 +2,12 @@
 <html lang="ru" data-theme="auto">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141218">
 <title>Rule34 • MY</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,100..700,0..1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/player.css">
+<link rel="stylesheet" href="css/liquid.css">
 </head>
 <body>
 <header class="bar" id="bar">
@@ -17,7 +15,7 @@
   <div class="sw">
     <div class="sbx">
       <span class="ms" style="color:var(--onv);font-size:20px">search</span>
-      <input type="text" id="q" placeholder="теги, персонажи..." autocomplete="off" spellcheck="false">
+      <input type="text" aria-label="Поиск" id="q" placeholder="теги, персонажи..." autocomplete="off" spellcheck="false">
       <button class="ib rp" id="go" type="button"><span class="ms">arrow_forward</span></button>
     </div>
     <div class="ac" id="ac"></div>
@@ -47,7 +45,7 @@
   </div>
 </div>
 <div class="scrim" id="scrim"></div>
-<aside class="sheet" id="sheet">
+<aside class="sheet" id="sheet" role="dialog" aria-labelledby="sTitle" aria-modal="true" inert>
   <div class="sh">
     <h2 id="sTitle">Фильтры</h2>
     <button class="ib rp" id="sClose" type="button"><span class="ms">close</span></button>
@@ -58,7 +56,7 @@
     <button class="btn bx rp" id="sReset" type="button">Сброс</button>
   </div>
 </aside>
-<div class="lb" id="lb">
+<div class="lb" id="lb" role="dialog" aria-label="Просмотр" aria-modal="true" inert>
   <div class="lbt">
     <button type="button" class="rp" id="lbShare"><span class="ms">share</span></button>
     <button type="button" class="rp" id="lbDl"><span class="ms">download</span></button>
@@ -74,7 +72,7 @@
   <div class="lbb" id="lbi"></div>
 </div>
 <button class="fab rp" id="top" type="button"><span class="ms">arrow_upward</span></button>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>
