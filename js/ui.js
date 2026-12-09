@@ -1,5 +1,5 @@
 import { S, QUICK, SAFE, rebuildExclude, unique, isFav, toggleFav, save } from './state.js';
-import { fetchAc, fetchPosts, filterPosts, isVideo, videoSrc } from './api.js';
+import { fetchAc, fetchPosts, filterPosts, isVideo, videoSrcs } from './api.js';
 import { buildPlayer } from './player.js';
 
 export const $ = id => document.getElementById(id);
@@ -242,9 +242,26 @@ export function openLb(idx) {
   };
 
   if (isVideo(p)) {
-    box.appendChild(buildPlayer(videoSrc(p), {
-      onSwipe: dir => { if (dir > 0) $('lbN').click(); else $('lbP').click(); }
-    }));
+    try {
+      const player = buildPlayer(videoSrcs(p), {
+        onSwipe: dir => { if (dir > 0) $('lbN').click(); else $('lbP').click(); },
+        postId: p.id
+      });
+      box.appendChild(player);
+    } catch (err) {
+      console.error(err);
+      const fallback = document.createElement('div');
+      fallback.style.cssText = 'color:#fff;text-align:center;padding:24px';
+      fallback.innerHTML = '<p style="margin-bottom:12px">Плеер не загрузился</p>';
+      const a = document.createElement('a');
+      a.href = 'https://rule34.xxx/index.php?page=post&s=view&id=' + p.id;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = 'Открыть пост';
+      a.style.cssText = 'color:#D0BCFF';
+      fallback.appendChild(a);
+      box.appendChild(fallback);
+    }
   } else {
     const zw = document.createElement('div');
     zw.className = 'zw';
