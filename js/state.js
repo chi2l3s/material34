@@ -14,7 +14,7 @@ export const PAGE = 24;
 export const LS = 'r34v9';
 
 export const S = {
-  tags: [], exclude: SAFE.slice(),
+  tags: [], manualExclude: [], exclude: SAFE.slice(),
   video: false, trad: false, noAI: false,
   rating: '', minScore: 0, type: 'all', sort: 'id',
   page: 0, posts: [], loading: false, more: true, prefetch: null,
@@ -32,7 +32,7 @@ export function rebuildExclude() {
   let a = SAFE.slice();
   if (S.trad) a = a.concat(TRAD);
   if (S.noAI) a = a.concat(AI);
-  S.exclude = unique(a.concat(S.customBL));
+  S.exclude = unique(a.concat(S.customBL, S.manualExclude));
 }
 
 export function load() {

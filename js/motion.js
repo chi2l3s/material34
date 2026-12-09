@@ -34,9 +34,17 @@ const paths = {
  person_search:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM3 20v-2a6 6 0 0 1 6-5h2M19 19l3 3M17 20a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z', content_paste_go:'M8 4H4v17h16v-5M8 2h8v5H8zM12 12h9m-4-4 4 4-4 4', add:'M12 4v16M4 12h16', delete:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7', check:'m4 12 5 5L20 6', settings:'M12 3v3m0 12v3M3 12h3m12 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z'
 };
 const labels={go:'Поиск',btnFavs:'Избранное',btnFilt:'Фильтры',btnTags:'Теги',btnKey:'Настройки API',sClose:'Закрыть панель',lbShare:'Поделиться',lbDl:'Скачать',lbCopy:'Копировать',lbHeart:'Избранное',lbExt:'Открыть',lbX:'Закрыть',lbP:'Назад',lbN:'Вперёд',top:'Наверх'};
+let iconQueued=false; const pendingIcons=new Set();
+function flushIcons(){iconQueued=false; window.lucide?.createIcons({attrs:{'stroke-width':1.8,'aria-hidden':'true'}}); for(const el of pendingIcons){const svg=el.querySelector('svg'); if(svg){svg.classList.add('ui-icon'); if(svg.classList.contains('lucide-heart'))svg.dataset.icon='favorite';}} pendingIcons.clear();}
 function decorate(el) {
  if (el.classList.contains('has-svg')) return;
  const name=el.textContent.trim(); if (!paths[name]) return;
+ const icons={search:'search',arrow_forward:'arrow-right',arrow_upward:'arrow-up',close:'x',expand_more:'chevron-down',chevron_left:'chevron-left',chevron_right:'chevron-right',favorite:'heart',videocam:'video',shield:'shield',tune:'sliders-horizontal',label:'tag',key:'key-round',share:'share',download:'download',upload:'upload',content_copy:'copy',open_in_new:'external-link',play_circle:'circle-play',star:'star',person_search:'user-search',content_paste_go:'clipboard-paste',add:'plus',delete:'trash-2',check:'check',settings:'settings'};
+ if(window.lucide?.createIcons && icons[name]) {
+   const node=document.createElement('i'); node.setAttribute('data-lucide',icons[name]); el.replaceChildren(node);
+   // createIcons scans the document, so use once per microtask batch.
+   el.classList.add('has-svg'); pendingIcons.add(el); if(!iconQueued){iconQueued=true;queueMicrotask(flushIcons);} return;
+ }
  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('class','ui-icon');svg.setAttribute('data-icon',name);svg.setAttribute('aria-hidden','true');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');
  const path=document.createElementNS(ns,'path');path.setAttribute('d',paths[name]);svg.append(path);el.replaceChildren(svg);el.classList.add('has-svg');
 }
@@ -44,17 +52,11 @@ export function initMotion() {
   document.querySelectorAll('.ms').forEach(decorate);
   for (const [id,label] of Object.entries(labels)) document.getElementById(id)?.setAttribute('aria-label',label);
   const root=document.body;
-  const heartStates=new WeakMap();
-  const heartDraw=(el)=>{const path=el.querySelector('svg[data-icon="favorite"] path');if(!path)return;const next=el.classList.contains('f')||el.closest('.card')?.classList.contains('isfav')?1:0;const prev=heartStates.get(path)??0;if(prev===next)return;heartStates.set(path,next);spring(path,prev,next,t=>{const a=Math.max(0,Math.min(1,t));path.setAttribute('d',`M12 ${20+a}C${9-a} 17 3 13 3 8a${4.8+a*.2} ${4.8+a*.2} 0 0 1 9 -2 ${4.8+a*.2} ${4.8+a*.2} 0 0 1 9 2c0 5 ${-6+a} 9 -9 ${12+a}Z`);},340,23);};
-  new MutationObserver(records=>{for(const r of records){if(r.target.matches('.ms.has-svg'))heartDraw(r.target);else if(r.target.matches('.card')){const el=r.target.querySelector('.fav');if(el)heartDraw(el);}}}).observe(root,{attributes:true,attributeFilter:['class'],subtree:true});
   new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1){if(n.matches('.ms'))decorate(n);n.querySelectorAll('.ms').forEach(decorate);}}).observe(root,{childList:true,subtree:true});
-  const seg=document.getElementById('seg');const pill=seg.querySelector('.pill');let x=0, w=1;
-  const update=()=>{const state=seg.dataset.a;const nx=state==='1'?1:0;const nw=state==='both'?2.06:1;const draw=()=>{pill.style.transform=`translateX(${x*100}%) translateX(${x*4}px) scaleX(${w})`;};spring(pill,x,nx,v=>{x=v;draw()});spring(seg,w,nw,v=>{w=v;draw()});};
-  pill.style.transition='opacity .22s';pill.style.transformOrigin='left center';new MutationObserver(update).observe(seg,{attributes:true,attributeFilter:['data-a']});update();
   // Press/release is interruptible and reversible, not a queued animation.
-  const active=new Map();const selector='.ib,.dab,.segb,.btn,.qt,.chip,.lbt button,.md3p-btn';
-  function release(e){const el=active.get(e.pointerId);if(!el)return;active.delete(e.pointerId);spring(el,.9,1,v=>{el.style.scale=v===1?'':String(v)},440,28);}
-  root.addEventListener('pointerdown',e=>{const el=e.target.closest(selector);if(!el||el.disabled||reduced.matches)return;active.set(e.pointerId,el);spring(el,1,.91,v=>el.style.scale=String(v),520,33);},{passive:true});
+  const active=new Map();const selector='.ib,.dab,.btn,.qt,.chip,.lbt button,.md3p-btn,.glass-trigger';
+  function release(e){const el=active.get(e.pointerId);if(!el)return;active.delete(e.pointerId);spring(el,.9,1,v=>{el.style.scale=v===1?'':String(v)},330,30);}
+  root.addEventListener('pointerdown',e=>{const el=e.target.closest(selector);if(!el||el.disabled||reduced.matches)return;active.set(e.pointerId,el);spring(el,1,.91,v=>el.style.scale=String(v),400,35);},{passive:true});
   window.addEventListener('pointerup',release,{passive:true});window.addEventListener('pointercancel',release,{passive:true});window.addEventListener('blur',()=>{for(const [pointerId] of active)release({pointerId})});
 }
 // Real SVG path interpolation: two matching polygons, each with four vertices.

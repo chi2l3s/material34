@@ -1,3 +1,4 @@
+import { readQuery, queryText } from './query.js';
 import { initRefraction } from "./refraction.js";
 import { initMotion } from './motion.js';
 import { S, load, save, rebuildExclude, unique } from './state.js';
@@ -9,21 +10,26 @@ import {
 } from './ui.js';
 
 load();
+const restored = readQuery();
+$('q').value = queryText();
 initMotion();
 initRefraction();
 
-let acT;
+let acT, acSeq = 0;
 $('q').addEventListener('input', () => {
   clearTimeout(acT);
+  const seq = ++acSeq;
   const last = ($('q').value.split(/\s+/).pop() || '');
   const qq = last.replace(/^-/, '');
   if (qq.length < 2) { closeAc(); return; }
   acT = setTimeout(async () => {
     try {
-      S.ac = await fetchAc(qq, last.charAt(0) === '-');
+      const results = await fetchAc(qq, last.charAt(0) === '-');
+      if (seq !== acSeq) return;
+      S.ac = results;
       S.acI = -1;
       renderAc();
-    } catch (e) { closeAc(); }
+    } catch (e) { if (seq === acSeq) closeAc(); }
   }, 130);
 });
 
@@ -44,9 +50,9 @@ $('go').onclick = () => {
   const parts = $('q').value.trim().split(/\s+/).filter(Boolean);
   const inc = [], exc = [];
   parts.forEach(p => p.charAt(0) === '-' ? exc.push(p.slice(1).toLowerCase()) : inc.push(p.toLowerCase()));
-  S.tags = inc;
+  S.tags = unique(inc);
+  S.manualExclude = unique(exc.filter(Boolean));
   rebuildExclude();
-  S.exclude = unique(S.exclude.concat(exc));
   renderChips(doSearch); renderQ(doSearch); closeAc(); doSearch(true);
 };
 
@@ -95,7 +101,7 @@ $('sOk').onclick = () => {
 };
 
 $('sReset').onclick = () => {
-  S.tags = []; S.video = false; S.trad = false; S.noAI = false;
+  S.tags = []; S.manualExclude = []; S.video = false; S.trad = false; S.noAI = false;
   S.rating = ''; S.minScore = 0; S.type = 'all'; S.sort = 'id'; S.customBL = [];
   rebuildExclude(); $('q').value = '';
   syncTog(); hint(); renderChips(doSearch); renderQ(doSearch); save(); closeSheet(); doSearch(true);
@@ -130,6 +136,7 @@ hint();
 renderQ(doSearch);
 renderChips(doSearch);
 
+if (restored && S.key && S.uid) doSearch(true);
 if (!S.key || !S.uid) {
   setTimeout(() => { openSheet('key'); toast('Вставь свой API-ключ'); }, 300);
 }

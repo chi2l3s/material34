@@ -86,6 +86,15 @@ export function buildPlayer(srcOrList, { onSwipe, postId } = {}) {
   pipBtn.setAttribute('aria-label', 'PiP');
   pipBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><rect x="12" y="11" width="8" height="6" rx="1"/></svg>';
 
+  // Use Lucide for non-morph media controls, retaining the original local fallback.
+  if (window.lucide?.createIcons) {
+    fsBtn.innerHTML = '<i data-lucide="maximize"></i>';
+    pipBtn.innerHTML = '<i data-lucide="picture-in-picture-2"></i>';
+    muteBtn.innerHTML = '<i data-lucide="volume-2" class="ico-on"></i><i data-lucide="volume-x" class="ico-off"></i>';
+    fbL.querySelector('svg').outerHTML = '<i data-lucide="chevrons-left"></i>';
+    fbR.querySelector('svg').outerHTML = '<i data-lucide="chevrons-right"></i>';
+    queueMicrotask(() => window.lucide.createIcons({attrs:{'stroke-width':1.8,'aria-hidden':'true'}}));
+  }
   btns.append(playBtn, volWrap, spdBtn, fsBtn, pipBtn);
   overlay.append(prog, btns);
 

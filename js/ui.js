@@ -1,8 +1,11 @@
+import { queryText, writeQuery } from './query.js';
+import { upgradeSelects } from './controls.js';
 import { S, QUICK, SAFE, rebuildExclude, unique, isFav, toggleFav, save } from './state.js';
 import { fetchAc, fetchPosts, filterPosts, isVideo, videoSrcs } from './api.js';
 import { buildPlayer } from './player.js';
 
 export const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 export function toast(m) {
   const t = $('toast');
@@ -46,7 +49,7 @@ export function renderQ(doSearch) {
       }
       const i = S.tags.indexOf(t);
       if (i >= 0) S.tags.splice(i, 1); else S.tags.push(t);
-      $('q').value = S.tags.join(' ');
+      $('q').value = queryText();
       renderChips(doSearch); renderQ(doSearch); doSearch(true);
     };
   });
@@ -58,10 +61,10 @@ export function renderChips(doSearch) {
   S.tags.forEach(t => {
     const c = document.createElement('button');
     c.type = 'button'; c.className = 'chip inc rp';
-    c.innerHTML = t + '<span class="ms x">close</span>';
+    c.textContent = t; c.insertAdjacentHTML('beforeend', '<span class="ms x">close</span>');
     c.onclick = () => {
       S.tags = S.tags.filter(x => x !== t);
-      $('q').value = S.tags.join(' ');
+      $('q').value = queryText();
       renderChips(doSearch); renderQ(doSearch); doSearch(true);
     };
     el.appendChild(c);
@@ -69,10 +72,12 @@ export function renderChips(doSearch) {
   S.exclude.filter(t => !SAFE.includes(t)).forEach(t => {
     const c = document.createElement('button');
     c.type = 'button'; c.className = 'chip exc rp';
-    c.innerHTML = '−' + t + '<span class="ms x">close</span>';
+    c.textContent = '−' + t; c.insertAdjacentHTML('beforeend', '<span class="ms x">close</span>');
     c.onclick = () => {
       S.exclude = S.exclude.filter(x => x !== t);
       S.customBL = S.customBL.filter(x => x !== t);
+      S.manualExclude = S.manualExclude.filter(x => x !== t);
+      $('q').value = queryText();
       renderChips(doSearch); doSearch(true);
     };
     el.appendChild(c);
@@ -89,7 +94,7 @@ export function renderAc() {
   if (!S.ac.length) { closeAc(); return; }
   dd.innerHTML = S.ac.map((it, i) => {
     const m = it.label.match(/\(([^)]+)\)/);
-    return `<div class="aci" data-i="${i}"><span>${it.isEx ? '−' : ''}${it.value}</span><span class="c">${m ? m[1] : ''}</span></div>`;
+    return `<div class="aci" data-i="${i}"><span>${it.isEx ? '−' : ''}${esc(it.value)}</span><span class="c">${m ? esc(m[1]) : ''}</span></div>`;
   }).join('');
   dd.querySelectorAll('.aci').forEach(el => {
     el.onclick = () => selAc(S.ac[+el.dataset.i]);
@@ -110,8 +115,11 @@ export function selAc(it) {
   inp.focus();
 }
 
+let searchEpoch = 0;
 export async function doSearch(reset) {
-  if (S.loading) return;
+  if (reset) { writeQuery(); searchEpoch++; }
+  if (S.loading && !reset) return;
+  const epoch = searchEpoch;
   if (reset) {
     S.page = 0; S.posts = []; S.more = true; S.prefetch = null;
     $('grid').innerHTML = '';
@@ -135,6 +143,7 @@ export async function doSearch(reset) {
     let posts = S.prefetch;
     S.prefetch = null;
     if (!posts) posts = await fetchPosts(S.page);
+    if (epoch !== searchEpoch) return;
     $('grid').querySelectorAll('[data-skel]').forEach(e => e.remove());
     if (!posts) {
       $('st').style.display = 'block';
@@ -159,12 +168,13 @@ export async function doSearch(reset) {
           if (Math.abs(window.scrollY - anchorY) > 80) window.scrollTo(0, anchorY);
         });
       }
-      if (S.more) fetchPosts(S.page).then(d => { S.prefetch = d; }).catch(() => {});
+      if (S.more) fetchPosts(S.page).then(d => { if (epoch === searchEpoch) S.prefetch = d; }).catch(() => {});
     }
   } catch (err) {
+    if (epoch !== searchEpoch) return;
     $('grid').querySelectorAll('[data-skel]').forEach(e => e.remove());
     $('st').style.display = 'block';
-    $('st').innerHTML = `<div style="color:var(--err)">${err.message}</div>`;
+    $('st').textContent = err.message;
   }
   S.loading = false;
 }
@@ -177,7 +187,7 @@ function renderGrid(posts) {
     card.className = 'card' + (isFav(p.id) ? ' isfav' : '');
     card.style.animationDelay = (i % 12) * 0.02 + 's';
     card.innerHTML =
-      `<img src="${p.preview_url || p.sample_url || ''}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` +
+      `<img src="${esc(p.preview_url || p.sample_url || '')}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` +
       '<span class="ms fav">favorite</span>' +
       (isVideo(p) ? '<div class="bd"><span class="ms" style="font-size:12px">play_circle</span></div>' : '') +
       `<div class="sc"><span class="ms" style="font-size:10px">star</span>${p.score || 0}</div>`;
@@ -221,7 +231,7 @@ export function openLb(idx) {
   $('lbExt').onclick = () => window.open('https://rule34.xxx/index.php?page=post&s=view&id=' + p.id, '_blank');
   $('lbDl').onclick = () => {
     const a = document.createElement('a');
-    a.href = p.file_url || p.sample_url; a.target = '_blank'; a.rel = 'noopener'; a.click();
+    const url = isVideo(p) ? videoSrcs(p)[0] : (p.file_url || p.sample_url); if (!url) return; a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.click();
   };
   $('lbCopy').onclick = async () => {
     try { await navigator.clipboard.writeText(p.tags || ''); toast('Теги скопированы'); }
@@ -354,7 +364,7 @@ export function openSheet(mode) {
         <div class="row"><label>Традиционное</label><label class="sw2"><input type="checkbox" id="fTrad"${S.trad ? ' checked' : ''}><span class="sl"></span></label></div>
         <div class="row"><label>Только видео</label><label class="sw2"><input type="checkbox" id="fVid"${S.video ? ' checked' : ''}><span class="sl"></span></label></div>
       </div>
-      <div class="sec"><h3>Чёрный список</h3><div class="fld"><textarea id="fBL" placeholder="tag1 tag2">${S.customBL.join(' ')}</textarea></div></div>
+      <div class="sec"><h3>Чёрный список</h3><div class="fld"><textarea id="fBL" placeholder="tag1 tag2">${esc(S.customBL.join(' '))}</textarea></div></div>
       <div class="sec"><h3>Тема</h3><div class="fld"><select id="fTheme">
         <option value="auto"${S.theme === 'auto' ? ' selected' : ''}>Авто</option>
         <option value="light"${S.theme === 'light' ? ' selected' : ''}>Светлая</option>
@@ -374,22 +384,22 @@ export function openSheet(mode) {
     S.tags.forEach(t => {
       const c = document.createElement('button');
       c.type = 'button'; c.className = 'chip inc rp';
-      c.innerHTML = t + '<span class="ms x">close</span>';
-      c.onclick = () => { S.tags = S.tags.filter(x => x !== t); renderChips(doSearch); openSheet('tags'); };
+      c.textContent = t; c.insertAdjacentHTML('beforeend', '<span class="ms x">close</span>');
+      c.onclick = () => { S.tags = S.tags.filter(x => x !== t); $('q').value = queryText(); renderChips(doSearch); openSheet('tags'); };
       inc.appendChild(c);
     });
     S.exclude.filter(t => !SAFE.includes(t)).forEach(t => {
       const c = document.createElement('button');
       c.type = 'button'; c.className = 'chip exc rp';
-      c.innerHTML = '−' + t + '<span class="ms x">close</span>';
-      c.onclick = () => { S.exclude = S.exclude.filter(x => x !== t); renderChips(doSearch); openSheet('tags'); };
+      c.textContent = '−' + t; c.insertAdjacentHTML('beforeend', '<span class="ms x">close</span>');
+      c.onclick = () => { S.exclude = S.exclude.filter(x => x !== t); S.manualExclude = S.manualExclude.filter(x => x !== t); $('q').value = queryText(); renderChips(doSearch); openSheet('tags'); };
       exc.appendChild(c);
     });
     $('charGo').onclick = () => {
       const n = $('charQ').value.trim().toLowerCase().replace(/\s+/g, '_');
       if (!n) return;
       if (!S.tags.includes(n)) S.tags.push(n);
-      $('q').value = S.tags.join(' ');
+      $('q').value = queryText();
       renderChips(doSearch); closeSheet(); doSearch(true);
     };
   } else if (mode === 'key') {
@@ -398,9 +408,9 @@ export function openSheet(mode) {
       `<div class="sec"><h3>Одной строкой</h3><div class="fld"><textarea id="keyPaste" placeholder="&api_key=...&user_id=..."></textarea></div>
       <button type="button" class="btn bf rp" id="parseK" style="width:100%;margin-bottom:12px"><span class="ms" style="font-size:18px">content_paste_go</span> Распарсить</button></div>
       <div class="sec"><h3>Вручную</h3>
-      <div class="fld"><label>User ID</label><input id="uid" value="${S.uid}" autocomplete="off"></div>
-      <div class="fld"><label>API Key</label><input type="password" id="key" value="${S.key}" autocomplete="off"></div>
-      <div class="fld"><label>CORS Proxy</label><input id="cors" value="${S.cors}" placeholder="пусто или https://api.allorigins.win/raw?url="></div></div>`;
+      <div class="fld"><label>User ID</label><input id="uid" value="${esc(S.uid)}" autocomplete="off"></div>
+      <div class="fld"><label>API Key</label><input type="password" id="key" value="${esc(S.key)}" autocomplete="off"></div>
+      <div class="fld"><label>CORS Proxy</label><input id="cors" value="${esc(S.cors)}" placeholder="пусто или https://api.allorigins.win/raw?url="></div></div>`;
     $('parseK').onclick = () => {
       const raw = $('keyPaste').value.trim();
       if (!raw) return;
@@ -422,10 +432,10 @@ export function openSheet(mode) {
     const ids = (S.folders[S.curFolder] && S.folders[S.curFolder].ids) || [];
     const items = ids.map(id => S.favs[id]).filter(Boolean);
     const folderOpts = Object.keys(S.folders).map(k =>
-      `<option value="${k}"${k === S.curFolder ? ' selected' : ''}>${S.folders[k].name} (${S.folders[k].ids.length})</option>`
+      `<option value="${esc(k)}"${k === S.curFolder ? ' selected' : ''}>${esc(S.folders[k].name)} (${S.folders[k].ids.length})</option>`
     ).join('');
     let cardsHtml = items.map(p =>
-      `<div class="card" data-id="${p.id}"><img src="${p.preview || ''}" loading="lazy" referrerpolicy="no-referrer"><span class="ms fav" style="opacity:1">favorite</span></div>`
+      `<div class="card" data-id="${p.id}"><img src="${esc(p.preview || '')}" loading="lazy" referrerpolicy="no-referrer"><span class="ms fav" style="opacity:1">favorite</span></div>`
     ).join('');
     if (!items.length) cardsHtml = '<span style="opacity:.5">Пусто</span>';
     body.innerHTML =
@@ -472,6 +482,7 @@ export function openSheet(mode) {
       } catch (err) { toast('Ошибка файла'); }
     };
   }
+  upgradeSelects(body);
   $('scrim').classList.add('open');
   $('sheet').inert = false;
   $('sheet').classList.add('open');

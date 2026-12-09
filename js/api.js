@@ -67,16 +67,27 @@ export function isVideo(p) {
   return /\.(webm|mp4)/i.test(p.file_url || '') || /\.(webm|mp4)/i.test(p.sample_url || '');
 }
 
-const PROXY = 'https://r34-proxy.amixolplex.workers.dev/?url=';
+export const VIDEO_PROXY = 'https://r34-proxy.amixolplex.workers.dev/';
+
+export function proxyVideoUrl(raw) {
+  try {
+    const source = new URL(https(raw));
+    if (source.protocol !== 'https:' || source.username || source.password) return '';
+    const target = new URL(VIDEO_PROXY);
+    if (source.origin === target.origin) return source.href;
+    if (!/\.(webm|mp4)$/i.test(source.pathname)) return '';
+    target.searchParams.set('url', source.href);
+    return target.href;
+  } catch { return ''; }
+}
 
 export function videoSrcs(p) {
   const file = https(p.file_url || '');
   const sample = https(p.sample_url || '');
   const out = [];
   const push = (u) => {
-    if (!u || !/\.(webm|mp4)/i.test(u)) return;
-    const proxied = PROXY + encodeURIComponent(u);
-    if (out.indexOf(proxied) < 0) out.push(proxied);
+    const proxied = proxyVideoUrl(u);
+    if (proxied && !out.includes(proxied)) out.push(proxied);
   };
   push(file);
   push(sample);
